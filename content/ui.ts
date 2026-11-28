@@ -63,6 +63,11 @@ export const ui = {
       url: "https://www.linkedin.com/company/goharan-gostar-nadin/",
       label: { fa: "لینکدین", tr: "LinkedIn", en: "LinkedIn" },
     },
+    social: {
+      linkedin: { fa: "لینکدین", tr: "LinkedIn", en: "LinkedIn" },
+      phone: { fa: "تماس تلفنی", tr: "Telefon", en: "Call" },
+      whatsapp: { fa: "واتساپ", tr: "WhatsApp", en: "WhatsApp" },
+    },
   },
   navShort: {
     products: { fa: "محصولات", tr: "Ürünler", en: "Products" },

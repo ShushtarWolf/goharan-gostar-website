@@ -21,5 +21,5 @@ export function OptionalSiteFooter({ locale }: { locale: Locale }) {
 }
 
 export function MainChrome({ children }: { children: ReactNode }) {
-  return <div className="pb-36 md:pb-40">{children}</div>;
+  return <>{children}</>;
 }
