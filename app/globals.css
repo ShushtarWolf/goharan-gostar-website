@@ -333,3 +333,13 @@ body {
     transition: none;
   }
 }
+
+
+/* Fa/RTL: wide tracking and uppercase split Arabic-script letters so they no longer join.
+   Hook .font-locale-fa (set per locale at render) rather than html[dir=rtl], because the
+   root layout still ships en/tr pages with dir=rtl until the client sets lang/dir. */
+.font-locale-fa,
+.font-locale-fa * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}

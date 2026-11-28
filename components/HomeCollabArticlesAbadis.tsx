@@ -4,6 +4,20 @@ import { t, type Locale } from "@/lib/i18n";
 import { typo } from "@/components/layout/typography";
 import TransitionLink from "@/components/motion/TransitionLink";
 
+/** Keep RTL sentence order when a Latin domain sits inside Persian (or other) copy. */
+function labelWithLtrDomains(text: string) {
+  const parts = text.split(/([A-Za-z0-9](?:[A-Za-z0-9-]*\.)+[A-Za-z]{2,})/g);
+  return parts.map((part, i) =>
+    /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]*\.)+[A-Za-z]{2,})$/.test(part) ? (
+      <bdi dir="ltr" key={i}>
+        {part}
+      </bdi>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Home sections after "Our solutions": collaboration steps, articles, Abadis Med banner. */
 export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale }) {
   const { collab, articles, abadis } = homeExtra;
@@ -38,7 +52,7 @@ export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale })
               href={href(locale, "contact")}
               className="inline-block rounded-full border border-cyan px-8 py-3 text-sm font-medium text-cyan transition hover:bg-cyan hover:text-graphite"
             >
-              {t(collab.cta, locale)}
+              {labelWithLtrDomains(t(collab.cta, locale))}
             </TransitionLink>
           </div>
         </div>
@@ -53,7 +67,7 @@ export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale })
             href={href(locale, "knowledge")}
             className={`${typo.stackLg} inline-block ${typo.linkCta}`}
           >
-            {t(articles.cta, locale)}
+            {labelWithLtrDomains(t(articles.cta, locale))}
           </TransitionLink>
         </div>
       </section>
@@ -76,7 +90,7 @@ export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale })
               rel="noopener noreferrer"
               className={`${typo.stackLg} inline-block rounded-full bg-cyan px-8 py-3 text-sm font-semibold text-graphite transition hover:bg-mist md:text-base`}
             >
-              <span dir="ltr">{t(abadis.cta, locale)}</span>
+              {labelWithLtrDomains(t(abadis.cta, locale))}
             </a>
           </div>
         </div>
