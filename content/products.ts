@@ -98,7 +98,7 @@ function specsFromSync(
   const en = sync?.tables?.en;
   if (fa && !isPlaceholderTable(fa)) {
     return {
-      table: { fa, tr: en ?? fa, en: en ?? fa },
+      table: { fa, en: en ?? fa },
       status: "ok",
     };
   }
@@ -106,7 +106,6 @@ function specsFromSync(
     return {
       table: override?.specsTable ?? {
         fa,
-        tr: sync?.tables?.en ?? fa,
         en: en ?? fa,
       },
       status: "placeholder",
@@ -160,7 +159,6 @@ function buildProduct(slug: string): Product | null {
       catalog?.nameLatin ??
       slug,
     en: sync?.en?.title ?? catalog?.nameLatin ?? meta?.titleFa ?? slug,
-    tr: sync?.en?.title ?? catalog?.nameLatin ?? meta?.titleFa ?? slug,
   };
 
   const introFa =
@@ -184,7 +182,6 @@ function buildProduct(slug: string): Product | null {
   const features: Localized<string[]> = override?.features ?? {
     fa: filterList(sync?.fa?.lists),
     en: filterList(sync?.en?.lists?.length ? sync.en.lists : sync?.fa?.lists),
-    tr: filterList(sync?.en?.lists?.length ? sync.en.lists : sync?.fa?.lists),
   };
 
   const { table, status } = specsFromSync(slug, sync);
@@ -213,7 +210,6 @@ function buildProduct(slug: string): Product | null {
     intro: {
       fa: introFa,
       en: introEn,
-      tr: introEn,
     },
     body: sync?.fa?.paragraphs?.length
       ? {
@@ -222,13 +218,6 @@ function buildProduct(slug: string): Product | null {
               !p.includes("ستون اول") && p.length > 20 && !mentionsPrice(p),
           ),
           en:
-            sync.en?.paragraphs?.filter(
-              (p) =>
-                !p.includes("First Column") &&
-                p.length > 20 &&
-                !mentionsPrice(p),
-            ) ?? sync.fa.paragraphs,
-          tr:
             sync.en?.paragraphs?.filter(
               (p) =>
                 !p.includes("First Column") &&

@@ -45,7 +45,7 @@ export const kalameh = localFont({
   adjustFontFallback: false,
 });
 
-/** Latin (and Latin digits) for /en/ and /tr/, and mixed Latin on FA pages. */
+/** Latin (and Latin digits) for /en/, and mixed Latin on FA pages. */
 export const inter = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-latin",

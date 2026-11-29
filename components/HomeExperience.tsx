@@ -561,7 +561,7 @@ export default function HomeExperience({
               className="transition hover:text-cyan"
             >
               <span className="me-2 text-mist/45">
-                {locale === "fa" ? "ایران" : locale === "tr" ? "İran" : "Iran"}
+                {locale === "fa" ? "ایران" : "Iran"}
               </span>
               <span dir="ltr">{ui.contact.phoneIran}</span>
             </a>
@@ -570,7 +570,7 @@ export default function HomeExperience({
               className="transition hover:text-cyan"
             >
               <span className="me-2 text-mist/45">
-                {locale === "fa" ? "ترکیه" : locale === "tr" ? "Türkiye" : "Turkey"}
+                {locale === "fa" ? "ترکیه" : "Turkey"}
               </span>
               <span dir="ltr">{ui.contact.phoneTurkey}</span>
             </a>
