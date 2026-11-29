@@ -31,5 +31,5 @@ export type Product = {
   /** Markdown-ish table rows: first row = headers */
   specsTable: Localized<string[][]> | null;
   specsStatus: SpecsStatus;
-  wpPath: { fa?: string; en?: string; tr?: string };
+  wpPath: { fa?: string; en?: string };
 };

@@ -9,7 +9,7 @@ type HqEntry = {
   sizes?: string;
   width?: number;
   height?: number;
-  credit?: { fa: string; en: string; tr: string } | null;
+  credit?: { fa: string; en: string } | null;
   placeholder?: boolean;
 };
 

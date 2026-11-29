@@ -19,41 +19,40 @@ export type Category = {
 export const categories: Category[] = [
   {
     id: "industrial",
-    name: { fa: "صنعتی", tr: "Endüstriyel", en: "Industrial" },
+    name: { fa: "صنعتی", en: "Industrial" },
   },
   {
     id: "medical-devices",
-    name: { fa: "تجهیزات پزشکی", tr: "Tıbbi Cihazlar", en: "Medical Devices" },
+    name: { fa: "تجهیزات پزشکی", en: "Medical Devices" },
   },
   {
     id: "laboratory-filtration",
-    name: { fa: "فیلتراسیون آزمایشگاه", tr: "Laboratuvar Filtrasyonu", en: "Laboratory Filtration" },
+    name: { fa: "فیلتراسیون آزمایشگاه", en: "Laboratory Filtration" },
   },
   {
     id: "writing-instruments",
-    name: { fa: "لوازم التحریر", tr: "Yazı Araçları", en: "Writing Instruments" },
+    name: { fa: "لوازم التحریر", en: "Writing Instruments" },
   },
   {
     id: "air-care",
-    name: { fa: "مراقبت از هوا", tr: "Hava Bakımı", en: "Air Care" },
+    name: { fa: "مراقبت از هوا", en: "Air Care" },
   },
   {
     id: "water-filtration",
-    name: { fa: "فیلتراسیون آب", tr: "Su Filtrasyonu", en: "Water Filtration" },
+    name: { fa: "فیلتراسیون آب", en: "Water Filtration" },
   },
   {
     id: "food-and-beverage",
-    name: { fa: "غذا و نوشیدنی", tr: "Gıda ve İçecek", en: "Food & Beverage" },
+    name: { fa: "غذا و نوشیدنی", en: "Food & Beverage" },
   },
   {
     id: "oil-gas",
-    name: { fa: "نفت و گاز", tr: "Petrol ve Gaz", en: "Oil & Gas" },
+    name: { fa: "نفت و گاز", en: "Oil & Gas" },
   },
   {
     id: "pva-biodegradable",
     name: {
       fa: "PVA و زیست‌تخریب‌پذیر",
-      tr: "PVA ve biyobozunur",
       en: "PVA & Biodegradable",
     },
   },

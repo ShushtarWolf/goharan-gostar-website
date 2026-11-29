@@ -102,7 +102,7 @@ function creditFromRow(row) {
   if (url.includes("wikimedia") && license) en = license;
   else if (url.includes("wikimedia")) en = "Wikimedia Commons — CC license";
   if (!en) return null;
-  return { fa: en, en, tr: en };
+  return { fa: en, en };
 }
 
 function rowForFile(rows, file) {

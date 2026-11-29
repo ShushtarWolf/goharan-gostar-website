@@ -23,7 +23,6 @@ export function switchLocaleHref(pathname: string, target: Locale): string {
 export function localeLabel(locale: Locale): string {
   const labels: Record<Locale, string> = {
     fa: "فارسی",
-    tr: "Türkçe",
     en: "English",
   };
   return labels[locale];
