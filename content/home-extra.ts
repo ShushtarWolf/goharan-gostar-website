@@ -37,7 +37,7 @@ export const homeExtra = {
     eyebrow: { fa: "پایگاه دانش", en: "Knowledge base" } satisfies Localized<string>,
     title: { fa: "مقالات و یادداشت‌های فنی", en: "Articles and technical notes" } satisfies Localized<string>,
     body: {
-      fa: "مقالات و یادداشت‌های فنی در پایگاه دانش گردآوری می‌شود. تا انتشار نخستین مطلب، می‌توانید راهنماهای موجود را در پایگاه دانش ببینید.",
+      fa: "مقالات و یادداشت‌های فنی در پایگاه دانش گردآوری می‌شود.",
       en: "Articles and technical notes are collected in the knowledge base. Until the first article is published, you can browse the existing guides there.",
     } satisfies Localized<string>,
     cta: { fa: "ورود به پایگاه دانش", en: "Open the knowledge base" } satisfies Localized<string>,
