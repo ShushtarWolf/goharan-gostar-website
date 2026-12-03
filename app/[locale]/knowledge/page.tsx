@@ -1,6 +1,7 @@
 import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { typo } from "@/components/layout/typography";
+import { articlesFor, newsFor } from "@/content/editorial";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
 import { isLocale, t, type Locale, type Localized } from "@/lib/i18n";
@@ -30,6 +31,8 @@ export default async function KnowledgePage({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
+  const articles = articlesFor(locale);
+  const news = newsFor(locale);
 
   return (
     <InnerMarkdownPage title={t(ui.navMain.knowledge, locale)} eyebrow={ui.brand}>
@@ -51,11 +54,41 @@ export default async function KnowledgePage({
         <h2 className={`mb-3 ${typo.subsectionTitle}`}>
           {locale === "fa" ? "مقالات" : "Articles"}
         </h2>
-        <p>{t(ARTICLES_EMPTY, locale)}</p>
+        {articles.length === 0 ? (
+          <p>{t(ARTICLES_EMPTY, locale)}</p>
+        ) : (
+          <ul className="space-y-4">
+            {articles.map((article) => (
+              <li key={article.slug} className="border-t border-white/10 pt-4">
+                <TransitionLink
+                  href={href(locale, `knowledge/${article.slug}`)}
+                  className="text-lg text-mist transition hover:text-cyan"
+                >
+                  {article.listTitle}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       <section id="news" className="pt-6">
         <h2 className={`mb-3 ${typo.subsectionTitle}`}>{t(ui.footerNav.news, locale)}</h2>
-        <p>{t(NEWS_EMPTY, locale)}</p>
+        {news.length === 0 ? (
+          <p>{t(NEWS_EMPTY, locale)}</p>
+        ) : (
+          <ul className="space-y-4">
+            {news.map((item) => (
+              <li key={item.slug} className="border-t border-white/10 pt-4">
+                <TransitionLink
+                  href={href(locale, `news/${item.slug}`)}
+                  className="text-lg text-mist transition hover:text-cyan"
+                >
+                  {item.title}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </InnerMarkdownPage>
   );
