@@ -26,18 +26,6 @@ export default async function ContactPage({
           {ui.contact.phoneIran}
         </a>
       </p>
-      <p data-typo data-reveal>
-        {t(ui.contact.turkey, locale)}
-      </p>
-      <p data-reveal>
-        Tel:{" "}
-        <a
-          className="text-cyan transition hover:text-mist"
-          href={`tel:${ui.contact.phoneTurkey}`}
-        >
-          {ui.contact.phoneTurkey}
-        </a>
-      </p>
       <p data-reveal>
         Email:{" "}
         <a
