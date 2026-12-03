@@ -127,12 +127,6 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4">{t(fc.turkey, locale)}</p>
-          <p>
-            <a href={`tel:${c.phoneTurkey}`} dir="ltr" className="transition hover:text-cyan">
-              {c.phoneTurkey}
-            </a>
-          </p>
           <p className="mt-4">
             <a href={`mailto:${c.email}`} dir="ltr" className="transition hover:text-cyan">
               {c.email}
