@@ -8,4 +8,4 @@ curves=all='0/0 0.03/0 0.05/0.04 0.085/0.10 0.135/0.20 0.33/0.49 0.6/0.72 1/1',\
 eq=saturation=0.92,\
 scale=960:540:flags=lanczos"
 # 60 evenly spaced frames: 12.04s*24 = 289 frames -> select every ~4.8
-ffmpeg -v error -y -i $SRC -an -vf "$VF,select='lt(mod(n,4.8),1)',setpts=N/FRAME_RATE/TB" -vsync vfr -frames:v 60 -c:v libwebp -quality ${Q:-70} -compression_level 6 $OUT/%03d.webp
+ffmpeg -v error -y -i $SRC -an -vf "$VF,select='lt(mod(n,4.8),1)',setpts=N/FRAME_RATE/TB" -vsync vfr -frames:v 60 -c:v libwebp -quality ${Q:-78} -compression_level 6 -start_number 0 $OUT/%03d.webp

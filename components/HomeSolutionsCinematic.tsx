@@ -39,6 +39,8 @@ export default function HomeSolutionsCinematic({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      {/* The bottom nav "Applications" item links to /#solutions-applications */}
+      <span id="solutions-applications" aria-hidden className="block h-0" />
       <FrameStage folder={MEMBRANE_FRAMES} id="solutions-membranes">
         <div data-copy className={copyClass}>
           <span

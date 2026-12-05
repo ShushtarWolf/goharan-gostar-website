@@ -11,7 +11,6 @@ import { productsForHomeScene } from "@/content/products";
 import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
 import RelatedMagneticLink from "@/components/RelatedMagneticLink";
-import HomeSolutions from "@/components/HomeSolutions";
 import HomeSolutionsCinematic from "@/components/HomeSolutionsCinematic";
 import HomeCollabArticlesAbadis from "@/components/HomeCollabArticlesAbadis";
 import SiteFooter from "@/components/SiteFooter";
@@ -258,11 +257,8 @@ function RelatedStrip({
 
 export default function HomeExperience({
   locale,
-  solutionsPreview = false,
 }: {
   locale: Locale;
-  /** Test route only: swap the Our solutions tab switcher for the two cinematic chapters. */
-  solutionsPreview?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -461,11 +457,7 @@ export default function HomeExperience({
         );
       })}
 
-      {solutionsPreview ? (
-        <HomeSolutionsCinematic locale={locale} />
-      ) : (
-        <HomeSolutions locale={locale} />
-      )}
+      <HomeSolutionsCinematic locale={locale} />
       <HomeCollabArticlesAbadis locale={locale} />
 
       <section
