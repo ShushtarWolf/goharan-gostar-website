@@ -1,0 +1,147 @@
+import Copy from "@/components/departments/Copy";
+import DatasheetLink from "@/components/departments/DatasheetLink";
+import DepartmentFrame from "@/components/departments/DepartmentFrame";
+import DepartmentPhoto from "@/components/departments/DepartmentPhoto";
+import DepartmentSpecsTable from "@/components/departments/DepartmentSpecsTable";
+import PageContent from "@/components/layout/PageContent";
+import { typo } from "@/components/layout/typography";
+import TransitionLink from "@/components/motion/TransitionLink";
+import {
+  departmentUi,
+  departmentsPage,
+  type DeptProduct,
+} from "@/content/departments";
+import type { ProductMedia } from "@/content/products.types";
+import { t, type Locale } from "@/lib/i18n";
+import { href } from "@/lib/paths";
+
+export default function DepartmentProductView({
+  locale,
+  product,
+  media,
+  departmentTitle,
+  departmentPath,
+  backTitle,
+  backPath,
+}: {
+  locale: Locale;
+  product: DeptProduct;
+  media: ProductMedia | null;
+  departmentTitle: string;
+  departmentPath: string;
+  backTitle: string;
+  backPath: string;
+}) {
+  const heroMedia = media
+    ? { ...media, sizes: "(max-width: 768px) 92vw, 560px" }
+    : null;
+  const specs = [
+    [t(departmentUi.specColumn, locale)],
+    ...t(product.specs, locale).map((item) => [item]),
+  ];
+  const sections: { label: string; text: string }[] = [
+    { label: t(departmentUi.application, locale), text: t(product.application, locale) },
+    { label: t(departmentUi.types, locale), text: t(product.types, locale) },
+    { label: t(departmentUi.sizes, locale), text: t(product.sizes, locale) },
+  ];
+
+  return (
+    <DepartmentFrame locale={locale}>
+      <PageContent width="6xl" variant="soft">
+        <nav className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-mist/55">
+          <TransitionLink
+            href={href(locale, "departments")}
+            locale={locale}
+            path="departments"
+            className="transition hover:text-cyan"
+          >
+            {t(departmentsPage.title, locale)}
+          </TransitionLink>
+          {backPath !== departmentPath ? (
+            <>
+              <span aria-hidden>/</span>
+              <TransitionLink
+                href={href(locale, departmentPath)}
+                locale={locale}
+                path={departmentPath}
+                className="transition hover:text-cyan"
+              >
+                {departmentTitle}
+              </TransitionLink>
+            </>
+          ) : null}
+          <span aria-hidden>/</span>
+          <TransitionLink
+            href={href(locale, backPath)}
+            locale={locale}
+            path={backPath}
+            className={typo.linkCta}
+          >
+            {t(departmentUi.backTo, locale)} {backTitle}
+          </TransitionLink>
+        </nav>
+
+        <div className="mt-10 grid items-start gap-10 md:mt-14 md:grid-cols-2 md:gap-14">
+          <DepartmentPhoto
+            media={heroMedia}
+            slug={product.slug}
+            locale={locale}
+            label={t(product.name, locale)}
+            frameClassName="aspect-[4/3] w-full"
+            imgClassName="max-h-[28rem] w-full p-2"
+            eager
+          />
+          <div>
+            <Copy
+              as="h1"
+              locale={locale}
+              text={t(product.name, locale)}
+              className={typo.sectionTitle}
+            />
+            <Copy
+              as="h2"
+              locale={locale}
+              text={t(departmentUi.intro, locale)}
+              className={`${typo.subsectionTitle} ${typo.stackMd}`}
+            />
+            <Copy
+              locale={locale}
+              text={t(product.intro, locale)}
+              className={`mt-4 ${typo.bodyOnDarkSm}`}
+            />
+          </div>
+        </div>
+
+        {sections.map((section) => (
+          <section key={section.label} className="mt-12">
+            <Copy
+              as="h2"
+              locale={locale}
+              text={section.label}
+              className={typo.subsectionTitle}
+            />
+            <Copy
+              locale={locale}
+              text={section.text}
+              className={`mt-4 ${typo.bodyOnDarkSm}`}
+            />
+          </section>
+        ))}
+
+        <section className="mt-12">
+          <Copy
+            as="h2"
+            locale={locale}
+            text={t(departmentUi.specs, locale)}
+            className={typo.subsectionTitle}
+          />
+          <DepartmentSpecsTable rows={specs} locale={locale} />
+        </section>
+
+        <div className="mt-10">
+          <DatasheetLink locale={locale} url={product.datasheetUrl} />
+        </div>
+      </PageContent>
+    </DepartmentFrame>
+  );
+}

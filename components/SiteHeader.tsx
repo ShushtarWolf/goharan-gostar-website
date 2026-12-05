@@ -10,7 +10,7 @@ import { asset } from "@/lib/asset";
 
 const NAV = [
   { key: "about" as const, path: "about" },
-  { key: "departments" as const, path: "", hash: "solutions" },
+  { key: "departments" as const, path: "departments" },
   { key: "applications" as const, path: "", hash: "solutions-applications" },
   { key: "knowledge" as const, path: "knowledge" },
   { key: "contact" as const, path: "contact" },
