@@ -394,29 +394,8 @@ export default function HomeExperience({
           className="pointer-events-none absolute bottom-24 left-1/2 h-2 w-28 -translate-x-1/2"
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(12,14,18,0.05),transparent_55%)]" />
-        <div className="relative mx-auto grid max-w-6xl gap-16 lg:grid-cols-2 lg:items-center lg:gap-20">
-          <div className="order-2 lg:order-1">
-            <div className="grid grid-cols-2 gap-3 md:gap-4">
-              {INTRO_PHOTOS.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={src}
-                  data-photo
-                  data-goo-target
-                  src={src}
-                  alt=""
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  className={`goo-picture w-full object-cover ${
-                    i === 0
-                      ? "col-span-2 h-48 md:h-64"
-                      : "h-36 md:h-44"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="order-1 overflow-hidden lg:order-2">
+        <div className="relative mx-auto max-w-4xl">
+          <div className="overflow-hidden">
             <p data-typo className={`mb-5 ${typo.eyebrowCyan}`}>
               {t(homeCopy.introEyebrow, locale)}
             </p>
