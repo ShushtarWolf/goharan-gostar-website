@@ -29,6 +29,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href={asset("/frames/sUOZV/000.webp")}
           type="image/webp"
         />
+        {/* Cinematic home: don't reopen at a restored mid-page / footer scroll. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+  const path = location.pathname.replace(/\\/$/, "");
+  const isCinematicHome =
+    /(?:^|\\/)(?:fa|en)$/.test(path) ||
+    /(?:^|\\/)(?:fa|en)\\/preview\\/solutions$/.test(path);
+  if (!isCinematicHome) return;
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (!location.hash) scrollTo(0, 0);
+})();`,
+          }}
+        />
       </head>
       <body className="min-h-full bg-graphite font-sans text-mist">{children}</body>
     </html>
