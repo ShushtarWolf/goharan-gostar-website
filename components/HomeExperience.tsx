@@ -23,6 +23,10 @@ import { typo } from "@/components/layout/typography";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+// Product scroll scenes (silencer, pipette, medical) are hidden from the home page
+// until new "Our solutions" videos arrive. Code and frames are kept; set true to restore.
+const SHOW_PRODUCT_SCENES = false;
+
 const FRAME_COUNT = 48;
 /** Tall track ≈ 1.85× viewport; sticky stage is 100vh (no GSAP pin). */
 const FRAME_TRACK_CLASS = "relative h-[185vh] bg-graphite";
@@ -486,7 +490,7 @@ export default function HomeExperience({
         </div>
       </section>
 
-      {SCENES.filter((s) => s.id !== "hero").map((scene) => {
+      {SCENES.filter((s) => s.id !== "hero" && SHOW_PRODUCT_SCENES).map((scene) => {
         const copyKey = scene.homeScene!;
         const sceneCopy = homeCopy.scenes[copyKey];
         return (
