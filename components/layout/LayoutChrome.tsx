@@ -15,8 +15,8 @@ function pathAfterLocale(pathname: string, locale: Locale): string[] {
 export function OptionalSiteFooter({ locale }: { locale: Locale }) {
   const pathname = usePathname() ?? "";
   const rest = pathAfterLocale(pathname, locale);
-  // The homepage renders the footer itself, inside its scroll container.
-  if (rest.length === 0) return null;
+  // The homepage (and the /preview/* test copies of it) render the footer itself, inside its scroll container.
+  if (rest.length === 0 || rest[0] === "preview") return null;
   return <SiteFooter locale={locale} />;
 }
 

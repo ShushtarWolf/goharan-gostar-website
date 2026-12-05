@@ -102,6 +102,28 @@ export const homeCopy = {
     { id: "writing-instruments", title: { fa: "لوازم تحریر", en: "Writing instruments" } satisfies Localized<string> },
     { id: "food-and-beverage", title: { fa: "غذا و نوشیدنی", en: "Food & beverage" } satisfies Localized<string> },
   ],
+  /** "Our solutions" cinematic chapters. Short lines are trimmed from the department hero copy in content/departments.ts. */
+  solutionsChapters: {
+    membranes: {
+      number: { fa: "۰۱", en: "01" } satisfies Localized<string>,
+      title: { fa: "غشاهای متخلخل", en: "Porous membranes" } satisfies Localized<string>,
+      line: {
+        fa: "مجموعه‌ای از غشاها، فیلترها و قطعات تخصصی برای جداسازی ذرات، کنترل جریان، انتقال مایع یا پخش گاز.",
+        en: "Membranes, filters, and specialized components for particle separation, flow control, liquid transfer, or gas dispersion.",
+      } satisfies Localized<string>,
+      cta: { fa: "ورود به دپارتمان غشاهای صنعتی", en: "Explore industrial membranes" } satisfies Localized<string>,
+      chipsLabel: { fa: "حوزه‌های کاربرد", en: "Application areas" } satisfies Localized<string>,
+    },
+    pva: {
+      number: { fa: "۰۲", en: "02" } satisfies Localized<string>,
+      title: { fa: "محصولات زیست‌تخریب‌پذیر (PVA)", en: "Biodegradable products (PVA)" } satisfies Localized<string>,
+      line: {
+        fa: "کامپاندهای بر پایه پلی‌وینیل الکل و فیلم‌ها و نوارهای محلول در آب برای بسته‌بندی، کشاورزی و گلدوزی.",
+        en: "Compounds based on polyvinyl alcohol, plus water-soluble films and tapes for packaging, agriculture, and embroidery.",
+      } satisfies Localized<string>,
+      cta: { fa: "ورود به دپارتمان زیست‌تخریب‌پذیر", en: "Explore biodegradable products" } satisfies Localized<string>,
+    },
+  },
   related: {
     fa: "محصولات مرتبط",
     en: "Related products",

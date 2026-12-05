@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,6 +12,7 @@ import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
 import RelatedMagneticLink from "@/components/RelatedMagneticLink";
 import HomeSolutions from "@/components/HomeSolutions";
+import HomeSolutionsCinematic from "@/components/HomeSolutionsCinematic";
 import HomeCollabArticlesAbadis from "@/components/HomeCollabArticlesAbadis";
 import SiteFooter from "@/components/SiteFooter";
 import {
@@ -20,6 +21,7 @@ import {
   wireTypoScroll,
 } from "@/lib/typoReveal";
 import { typo } from "@/components/layout/typography";
+import FrameStage, { frameUrl } from "@/components/FrameStage";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -27,9 +29,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 // until new "Our solutions" videos arrive. Code and frames are kept; set true to restore.
 const SHOW_PRODUCT_SCENES = false;
 
-const FRAME_COUNT = 48;
-/** Tall track ≈ 1.85× viewport; sticky stage is 100vh (no GSAP pin). */
-const FRAME_TRACK_CLASS = "relative h-[185vh] bg-graphite";
+/** Default frame count (hero and product scenes); other sequences set data-frames. */
+const DEFAULT_FRAME_COUNT = 48;
 
 type SceneId = "hero" | "silencer" | "pipette" | "medical";
 
@@ -50,10 +51,6 @@ const INTRO_PHOTOS = [
   asset("/photos/7f84af14-4ce0-4bcb-8ec7-a0d98287dcd4.webp"),
   asset("/photos/80969f47-178f-4997-93f5-cd0355fa0800.webp"),
 ];
-
-function frameUrl(folder: string, index: number) {
-  return asset(`/frames/${folder}/${String(index).padStart(3, "0")}.webp`);
-}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -77,6 +74,7 @@ function wireFrameScrub(
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return;
 
+  const FRAME_COUNT = Number(track.dataset.frames) || DEFAULT_FRAME_COUNT;
   const frames: (HTMLImageElement | null)[] = Array(FRAME_COUNT).fill(null);
 
   const pickFrame = (progress: number) => {
@@ -211,43 +209,6 @@ function wireFrameScrub(
   });
 }
 
-function FrameStage({
-  folder,
-  eager,
-  children,
-  id,
-}: {
-  folder: string;
-  eager?: boolean;
-  children: ReactNode;
-  id: string;
-}) {
-  const poster = frameUrl(folder, 0);
-  return (
-    <section
-      data-frame-section
-      data-folder={folder}
-      data-eager={eager ? "true" : undefined}
-      data-id={id}
-      className={FRAME_TRACK_CLASS}
-    >
-      <div
-        data-frame-stage
-        className="sticky top-0 h-screen overflow-hidden bg-graphite"
-        style={{
-          backgroundImage: `url(${poster})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <canvas className="absolute inset-0 h-full w-full" aria-hidden />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite via-graphite/55 to-graphite/25" />
-        {children}
-      </div>
-    </section>
-  );
-}
-
 function RelatedStrip({
   locale,
   scene,
@@ -297,8 +258,11 @@ function RelatedStrip({
 
 export default function HomeExperience({
   locale,
+  solutionsPreview = false,
 }: {
   locale: Locale;
+  /** Test route only: swap the Our solutions tab switcher for the two cinematic chapters. */
+  solutionsPreview?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -497,7 +461,11 @@ export default function HomeExperience({
         );
       })}
 
-      <HomeSolutions locale={locale} />
+      {solutionsPreview ? (
+        <HomeSolutionsCinematic locale={locale} />
+      ) : (
+        <HomeSolutions locale={locale} />
+      )}
       <HomeCollabArticlesAbadis locale={locale} />
 
       <section
