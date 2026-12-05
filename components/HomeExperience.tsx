@@ -110,6 +110,8 @@ function wireFrameScrub(
       canvas.style.height = `${h}px`;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#0c0e12";
+    ctx.fillRect(0, 0, w, h);
 
     const ir = img.naturalWidth / img.naturalHeight;
     const cr = w / h;
@@ -117,7 +119,22 @@ function wireFrameScrub(
     let dh = h;
     let dx = 0;
     let dy = 0;
-    if (ir > cr) {
+    // Portrait phones: letterbox a wide frame (e.g. the circular PVA film)
+    // so the whole subject stays on screen. Desktop keeps cover-crop.
+    const mobileContain =
+      track.dataset.mobileContain === "true" && w < 768;
+    if (mobileContain) {
+      dw = w;
+      dh = w / ir;
+      if (dh > h) {
+        dh = h;
+        dw = h * ir;
+        dx = (w - dw) / 2;
+        dy = 0;
+      } else {
+        dy = (h - dh) * 0.28;
+      }
+    } else if (ir > cr) {
       dw = h * ir;
       dx = (w - dw) / 2;
     } else {

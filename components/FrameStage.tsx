@@ -14,6 +14,7 @@ export default function FrameStage({
   children,
   id,
   frames,
+  mobileContain,
 }: {
   folder: string;
   eager?: boolean;
@@ -21,6 +22,12 @@ export default function FrameStage({
   frames?: number;
   children: ReactNode;
   id: string;
+  /**
+   * On narrow/portrait viewports, letterbox the 16:9 frames (contain) so a
+   * wide subject stays visible, and lengthen the scrub track a little.
+   * Desktop cover-crop is unchanged.
+   */
+  mobileContain?: boolean;
 }) {
   const poster = frameUrl(folder, 0);
   return (
@@ -30,19 +37,35 @@ export default function FrameStage({
       data-eager={eager ? "true" : undefined}
       data-id={id}
       data-frames={frames}
-      className={FRAME_TRACK_CLASS}
+      data-mobile-contain={mobileContain ? "true" : undefined}
+      className={
+        mobileContain
+          ? "relative h-[185vh] max-md:h-[280vh] bg-graphite"
+          : FRAME_TRACK_CLASS
+      }
     >
       <div
         data-frame-stage
-        className="sticky top-0 h-screen overflow-hidden bg-graphite"
+        className={
+          mobileContain
+            ? "sticky top-0 h-screen overflow-hidden bg-graphite bg-cover bg-center max-md:bg-contain max-md:bg-[center_28%]"
+            : "sticky top-0 h-screen overflow-hidden bg-graphite"
+        }
         style={{
           backgroundImage: `url(${poster})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
+          ...(mobileContain
+            ? {}
+            : { backgroundSize: "cover", backgroundPosition: "center" }),
         }}
       >
         <canvas className="absolute inset-0 h-full w-full" aria-hidden />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite via-graphite/55 to-graphite/25" />
+        <div
+          className={
+            mobileContain
+              ? "pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite via-graphite/70 via-35% to-transparent md:from-graphite md:via-graphite/55 md:via-50% md:to-graphite/25"
+              : "pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite via-graphite/55 to-graphite/25"
+          }
+        />
         {children}
       </div>
     </section>

@@ -48,7 +48,6 @@ export default function HomeSolutionsCinematic({ locale }: { locale: Locale }) {
             aria-hidden
             className="pointer-events-none absolute bottom-28 left-1/2 h-2 w-28 -translate-x-1/2"
           />
-          <p className={`mb-4 ${typo.eyebrowCyan}`}>{t(membranes.number, locale)}</p>
           <h2 data-typo className={`max-w-3xl ${typo.heroTitle} md:text-6xl lg:text-6xl`}>
             {t(membranes.title, locale)}
           </h2>
@@ -79,14 +78,13 @@ export default function HomeSolutionsCinematic({ locale }: { locale: Locale }) {
         </div>
       </FrameStage>
 
-      <FrameStage folder={PVA_FRAMES} frames={PVA_FRAME_COUNT} id="solutions-pva">
-        <div data-copy className={copyClass}>
+      <FrameStage folder={PVA_FRAMES} frames={PVA_FRAME_COUNT} id="solutions-pva" mobileContain>
+        <div data-copy className={`${copyClass} max-md:justify-end max-md:pb-32`}>
           <span
             data-goo-hold
             aria-hidden
             className="pointer-events-none absolute bottom-28 left-1/2 h-2 w-28 -translate-x-1/2"
           />
-          <p className={`mb-4 ${typo.eyebrowCyan}`}>{t(pva.number, locale)}</p>
           <h2 data-typo className={`max-w-3xl ${typo.heroTitle} md:text-6xl lg:text-6xl`}>
             {t(pva.title, locale)}
           </h2>
