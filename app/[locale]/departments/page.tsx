@@ -8,7 +8,6 @@ import {
   departmentsPage,
   getDepartment,
 } from "@/content/departments";
-import { ui } from "@/content/ui";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
@@ -25,11 +24,6 @@ export default async function DepartmentsPage({
   const membranes = getDepartment("industrial-membranes");
   if (!biodegradable || !membranes) notFound();
 
-  const portalLine =
-    locale === "fa"
-      ? "یک کپسول مفهومی — لایه PVA محلول در یک سو، فیلتر متخلخل در سوی دیگر."
-      : "One conceptual capsule — soluble PVA wrap on one side, porous filter on the other.";
-
   const biodegradableBlurb =
     locale === "fa"
       ? "کامپاند و فیلم‌های محلول بر پایه PVA"
@@ -43,9 +37,7 @@ export default async function DepartmentsPage({
     <DepartmentFrame locale={locale}>
       <DepartmentsPortal
         locale={locale}
-        brand={ui.brand}
         pageTitle={t(departmentsPage.title, locale)}
-        line={portalLine}
         biodegradable={{
           id: "biodegradable",
           title: t(biodegradable.title, locale),
