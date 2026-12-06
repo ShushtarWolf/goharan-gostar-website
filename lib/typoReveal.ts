@@ -48,15 +48,55 @@ function elementInView(el: Element, viewportRatio = 0.8): boolean {
   return r.top < window.innerHeight * viewportRatio && r.bottom > 0;
 }
 
+const fillSettleTimers = new WeakMap<HTMLElement, number>();
+
+/** Drop mask/ghost/glow so Persian dots and trailing glyphs stay solid white. */
+function settleFill(host: HTMLElement) {
+  const pending = fillSettleTimers.get(host);
+  if (pending !== undefined) {
+    window.clearTimeout(pending);
+    fillSettleTimers.delete(host);
+  }
+  host.classList.remove("is-revealing");
+  host.classList.add("is-complete");
+  host.style.animation = "";
+  host.style.animationDelay = "";
+  host.style.setProperty("--typo-fill", "100%");
+}
+
 /** CSS --typo-fill animation; survives a blocked GSAP ticker and late layout. */
 function animateFill(host: HTMLElement, delay = 0) {
-  host.classList.remove("is-revealing");
+  const pending = fillSettleTimers.get(host);
+  if (pending !== undefined) {
+    window.clearTimeout(pending);
+    fillSettleTimers.delete(host);
+  }
+
+  host.classList.remove("is-revealing", "is-complete");
   host.style.animation = "none";
   host.style.setProperty("--typo-fill", "0%");
   void host.offsetWidth;
   host.style.animation = "";
   host.style.animationDelay = `${delay}s`;
+
+  const onEnd = (event: AnimationEvent) => {
+    if (event.target !== host) return;
+    if (event.animationName !== "typo-fill-progress") return;
+    host.removeEventListener("animationend", onEnd);
+    settleFill(host);
+  };
+  host.addEventListener("animationend", onEnd);
   host.classList.add("is-revealing");
+
+  // Fallback if animationend is skipped (background tab / interrupted compositor).
+  const timer = window.setTimeout(
+    () => {
+      host.removeEventListener("animationend", onEnd);
+      if (!host.classList.contains("is-complete")) settleFill(host);
+    },
+    (delay + FILL_DURATION) * 1000 + 80,
+  );
+  fillSettleTimers.set(host, timer);
 }
 
 /**
