@@ -20,11 +20,34 @@ type Props = {
   membranes: Side;
 };
 
-const POD = {
-  balanced: asset("/departments/coffee-pod/hero-balanced.jpg"),
-  biodegradable: asset("/departments/coffee-pod/pva-focus.jpg"),
-  "industrial-membranes": asset("/departments/coffee-pod/filter-focus.jpg"),
-} as const;
+/** Five-frame ladder for smooth idle → selected crossfade. */
+const POD_FRAMES = [
+  {
+    id: "idle",
+    src: asset("/departments/coffee-pod/01-idle.jpg"),
+    isDefault: true,
+  },
+  {
+    id: "pva-mid",
+    src: asset("/departments/coffee-pod/02-pva-mid.jpg"),
+    isDefault: false,
+  },
+  {
+    id: "pva-focus",
+    src: asset("/departments/coffee-pod/03-pva-focus.jpg"),
+    isDefault: false,
+  },
+  {
+    id: "filter-mid",
+    src: asset("/departments/coffee-pod/04-filter-mid.jpg"),
+    isDefault: false,
+  },
+  {
+    id: "filter-focus",
+    src: asset("/departments/coffee-pod/05-filter-focus.jpg"),
+    isDefault: false,
+  },
+] as const;
 
 function SidePanel({
   side,
@@ -46,7 +69,7 @@ function SidePanel({
       path={`departments/${side.id}`}
       data-side={side.id}
       dir={locale === "fa" ? "rtl" : "ltr"}
-      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 px-6 pb-16 pt-10 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:px-10 md:pb-24 md:pt-0 lg:px-14 ${textAlign}`}
+      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 px-6 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:px-10 md:pb-24 md:pt-0 lg:px-14 ${textAlign}`}
     >
       <span
         data-slot="title"
@@ -71,8 +94,8 @@ function SidePanel({
 }
 
 /**
- * Departments portal: full-bleed dual-path entry around a coffee capsule.
- * Equal-weight idle sides; hover accents one path and shifts capsule lighting.
+ * Departments portal: dual doors around a coffee-capsule slide ladder.
+ * Hover runs idle → mid → focus for PVA or bottom-filter paths.
  */
 export default function DepartmentsPortal({
   locale,
@@ -88,15 +111,8 @@ export default function DepartmentsPortal({
       className="departments-portal relative flex min-h-[100svh] flex-col overflow-hidden bg-graphite"
       aria-label={pageTitle}
     >
-      {/* Full-bleed coffee capsule plane */}
       <div className="pointer-events-none absolute inset-0">
-        {(
-          [
-            ["balanced", POD.balanced, true],
-            ["biodegradable", POD.biodegradable, false],
-            ["industrial-membranes", POD["industrial-membranes"], false],
-          ] as const
-        ).map(([id, src, isDefault]) => (
+        {POD_FRAMES.map(({ id, src, isDefault }) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={id}
@@ -110,23 +126,21 @@ export default function DepartmentsPortal({
                 : ""
             }
             aria-hidden={!isDefault}
-            className={`absolute inset-0 h-full w-full object-contain object-center transition-[opacity,transform] duration-700 ease-out md:object-cover ${
-              isDefault ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"
+            className={`absolute inset-0 h-full w-full object-contain object-center md:object-cover md:object-[center_45%] ${
+              isDefault ? "opacity-100" : "opacity-0"
             }`}
           />
         ))}
       </div>
 
-      {/* Atmosphere + text legibility */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,168,232,0.12),transparent_55%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/85" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[48%] bg-gradient-to-r from-graphite/90 via-graphite/45 to-transparent md:w-[42%]" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-[48%] bg-gradient-to-l from-graphite/90 via-graphite/45 to-transparent md:w-[42%]" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/90" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[42%]" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[42%]" />
 
       <div className="relative z-10 flex min-h-[100svh] w-full flex-col">
         <h1 className="sr-only">{pageTitle}</h1>
 
-        {/* Physical LTR so left/right stay stable on fa RTL pages */}
         <div
           dir="ltr"
           className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16"
@@ -135,8 +149,9 @@ export default function DepartmentsPortal({
             <SidePanel side={left} locale={locale} align="start" />
           </div>
 
+          {/* Mobile: keep a breathing band so the capsule stays readable between doors */}
           <div
-            className="pointer-events-none order-2 hidden flex-[0.45] md:block"
+            className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-[0.45]"
             aria-hidden
           />
 

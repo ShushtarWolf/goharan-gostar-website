@@ -386,29 +386,96 @@ body {
   opacity: 0.62;
 }
 
-.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="balanced"],
-.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="balanced"],
-.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="balanced"],
-.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="balanced"] {
+/* Five-frame coffee-capsule ladder */
+.departments-portal img[data-pod] {
+  transition: opacity 0.45s ease;
+  will-change: opacity;
+}
+
+.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="idle"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="idle"],
+.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="idle"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="idle"] {
   opacity: 0;
-  transform: scale(1.03);
+  transition-duration: 0.35s;
 }
 
-.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="biodegradable"],
-.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="biodegradable"] {
-  opacity: 1;
-  transform: scale(1);
+/* Biodegradable: idle → pva-mid → pva-focus */
+.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="pva-mid"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-mid"] {
+  animation: departments-pod-mid 0.85s ease forwards;
 }
 
-.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="industrial-membranes"],
-.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="industrial-membranes"] {
-  opacity: 1;
-  transform: scale(1);
+.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="pva-focus"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-focus"] {
+  animation: departments-pod-focus 0.85s ease forwards;
+}
+
+/* Membranes: idle → filter-mid → filter-focus (bottom) */
+.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="filter-mid"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-mid"] {
+  animation: departments-pod-mid 0.85s ease forwards;
+}
+
+.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="filter-focus"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-focus"] {
+  animation: departments-pod-focus 0.85s ease forwards;
+}
+
+@keyframes departments-pod-mid {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes departments-pod-focus {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .departments-portal img[data-pod] {
-    transition: opacity 0.2s ease !important;
-    transform: none !important;
+    transition: opacity 0.15s ease !important;
+    animation: none !important;
+  }
+
+  .departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="pva-focus"],
+  .departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-focus"],
+  .departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="filter-focus"],
+  .departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-focus"] {
+    opacity: 1 !important;
+  }
+
+  .departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="pva-mid"],
+  .departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-mid"],
+  .departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="filter-mid"],
+  .departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-mid"] {
+    opacity: 0 !important;
+  }
+}
+
+/* Touch / coarse pointers: keep focus frame readable without relying on hover linger */
+@media (hover: none) {
+  .departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-mid"],
+  .departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-mid"] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="pva-focus"],
+  .departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="filter-focus"] {
+    animation: none;
+    opacity: 1;
   }
 }
