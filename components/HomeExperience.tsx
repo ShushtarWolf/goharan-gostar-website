@@ -479,16 +479,24 @@ export default function HomeExperience({
 
       <section
         data-typo-scene
-        className={`relative bg-graphite ${typo.sectionX} pt-24 pb-10 md:pt-32 md:pb-12`}
+        className={`relative overflow-hidden bg-graphite ${typo.sectionX} pt-24 pb-36 md:pt-32 md:pb-44`}
       >
         <span
           data-goo-hold
           aria-hidden
-          className="pointer-events-none absolute bottom-16 left-1/2 h-2 w-28 -translate-x-1/2"
+          className="pointer-events-none absolute bottom-28 left-1/2 h-2 w-28 -translate-x-1/2"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,168,232,0.14),transparent_58%)]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 left-1/2 h-56 w-[42rem] -translate-x-1/2 rounded-full bg-cyan/10 blur-3xl"
         />
         <div
           data-copy
-          className="relative z-10 mx-auto max-w-3xl overflow-hidden text-center"
+          className="relative z-10 mx-auto flex max-w-3xl flex-col items-center overflow-hidden text-center"
         >
           <p data-typo className={`mb-4 ${typo.eyebrowCyan}`}>
             {t(homeCopy.performanceEyebrow, locale)}
@@ -496,28 +504,26 @@ export default function HomeExperience({
           <h2 data-typo className={typo.sectionTitle}>
             {t(homeCopy.performanceTitle, locale)}
           </h2>
-        </div>
-      </section>
-
-      <section
-        data-typo-scene
-        className={`relative bg-graphite ${typo.sectionX} pt-10 pb-32 md:pt-12 md:pb-40`}
-      >
-        <span
-          data-goo-hold
-          aria-hidden
-          className="pointer-events-none absolute bottom-28 left-1/2 h-2 w-28 -translate-x-1/2"
-        />
-        <div data-copy className="relative z-10 max-w-2xl overflow-hidden text-center">
-          <h2 data-typo className={typo.sectionTitle}>
+          <p
+            data-typo
+            className={`${typo.stackLg} max-w-2xl ${typo.homeMission}`}
+          >
             {t(homeCopy.ctaTitle, locale)}
-          </h2>
-          <div className={`${typo.stackXl} flex flex-col items-center gap-5 text-base text-mist/85 md:text-lg`}>
+          </p>
+          <a
+            href={href(locale, "contact")}
+            className={`${typo.stackXl} inline-block rounded-full bg-cyan px-8 py-3 text-sm font-semibold text-graphite transition hover:bg-mist md:text-base`}
+          >
+            {t(ui.ctaContact, locale)}
+          </a>
+          <div
+            className={`${typo.stackLg} flex flex-col items-center gap-3 text-sm text-mist/70 md:text-base`}
+          >
             <a
               href={`tel:${ui.contact.phoneIran}`}
               className="transition hover:text-cyan"
             >
-              <span className="me-2 text-mist/45">
+              <span className="me-2 text-mist/40">
                 {locale === "fa" ? "ایران" : "Iran"}
               </span>
               <span dir="ltr">{ui.contact.phoneIran}</span>
@@ -528,13 +534,6 @@ export default function HomeExperience({
               dir="ltr"
             >
               {ui.contact.email}
-            </a>
-            <a
-              data-typo
-              href={href(locale, "contact")}
-              className="mt-2 text-sm tracking-[0.15em] text-cyan transition hover:text-mist"
-            >
-              {t(ui.ctaContact, locale)}
             </a>
           </div>
         </div>
