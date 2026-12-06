@@ -46,24 +46,24 @@ function SidePanel({
       path={`departments/${side.id}`}
       data-side={side.id}
       dir={locale === "fa" ? "rtl" : "ltr"}
-      className={`relative z-20 flex min-h-[16vh] w-full flex-1 flex-col justify-center gap-4 px-5 py-8 transition duration-500 md:min-h-0 md:px-8 lg:px-12 ${textAlign}`}
+      className={`relative z-20 flex min-h-[18vh] w-full flex-1 flex-col justify-center gap-5 px-5 py-8 transition duration-500 md:min-h-0 md:gap-6 md:px-8 lg:px-12 ${textAlign}`}
     >
       <span
         data-slot="title"
-        className="font-display text-3xl font-semibold leading-[1.15] tracking-tight text-mist transition duration-500 md:text-4xl lg:text-5xl xl:text-6xl"
+        className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-mist transition duration-500 md:text-5xl lg:text-6xl xl:text-7xl"
       >
         {side.title}
       </span>
       <ul
         data-slot="meta"
-        className={`flex max-w-xs flex-wrap gap-2 opacity-0 transition duration-500 ${
+        className={`flex max-w-sm flex-wrap gap-2.5 opacity-0 transition duration-500 md:max-w-md ${
           align === "end" ? "justify-end" : "justify-start"
         }`}
       >
         {side.chips.map((chip) => (
           <li
             key={chip}
-            className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] tracking-wide text-mist/75"
+            className="rounded-full border border-white/20 bg-white/[0.06] px-4 py-1.5 text-sm font-semibold tracking-wide text-mist/90 md:px-5 md:py-2 md:text-base"
           >
             {chip}
           </li>
@@ -71,7 +71,7 @@ function SidePanel({
       </ul>
       <span
         data-slot="meta"
-        className="text-sm tracking-[0.12em] text-cyan/80 opacity-0 transition duration-500"
+        className="text-base font-bold tracking-[0.08em] text-cyan opacity-0 transition duration-500 md:text-lg"
       >
         {locale === "fa" ? "ورود به دپارتمان ←" : "Enter department →"}
       </span>
