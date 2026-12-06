@@ -343,3 +343,38 @@ body {
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
+
+/* Departments portal: side hover reveals chips/CTA and cyan title.
+   Plain CSS avoids Tailwind utility source-order fights on nested opacity. */
+.departments-portal [data-side]:hover [data-slot="title"],
+.departments-portal [data-side]:focus-visible [data-slot="title"] {
+  color: var(--cyan);
+}
+.departments-portal [data-side]:hover [data-slot="meta"],
+.departments-portal [data-side]:focus-visible [data-slot="meta"] {
+  opacity: 1;
+}
+
+.departments-portal:has([data-side="biodegradable"]:hover) [data-side="industrial-membranes"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) [data-side="industrial-membranes"],
+.departments-portal:has([data-side="industrial-membranes"]:hover) [data-side="biodegradable"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) [data-side="biodegradable"] {
+  opacity: 0.35;
+}
+
+.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="balanced"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="balanced"],
+.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="balanced"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="balanced"] {
+  opacity: 0;
+}
+
+.departments-portal:has([data-side="biodegradable"]:hover) img[data-pod="biodegradable"],
+.departments-portal:has([data-side="biodegradable"]:focus-visible) img[data-pod="biodegradable"] {
+  opacity: 1;
+}
+
+.departments-portal:has([data-side="industrial-membranes"]:hover) img[data-pod="industrial-membranes"],
+.departments-portal:has([data-side="industrial-membranes"]:focus-visible) img[data-pod="industrial-membranes"] {
+  opacity: 1;
+}
