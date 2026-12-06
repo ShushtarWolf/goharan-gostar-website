@@ -26,12 +26,12 @@ export default async function DepartmentsPage({
 
   const biodegradableBlurb =
     locale === "fa"
-      ? "کامپاند و فیلم‌های محلول بر پایه PVA"
-      : "PVA-based compounds and soluble films";
+      ? "از فیلم بسته‌بندی شوینده PVA تا کامپاندهای محلول"
+      : "From detergent PVA film to soluble compounds";
   const membranesBlurb =
     locale === "fa"
-      ? "فیلترها و قطعات متخلخل بر اساس کاربرد"
-      : "Filters and porous parts by application";
+      ? "از فیلتر سرسمپلر تا قطعات متخلخل صنعتی"
+      : "From pipette-tip filters to industrial porous parts";
 
   return (
     <DepartmentFrame locale={locale}>

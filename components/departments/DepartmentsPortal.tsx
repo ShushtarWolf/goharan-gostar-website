@@ -20,33 +20,30 @@ type Props = {
   membranes: Side;
 };
 
-/** Five-frame ladder for smooth idle → selected crossfade. */
+const BIO_STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
+const MEM_STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
+
+/** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
   {
     id: "idle",
-    src: asset("/departments/coffee-pod/01-idle.jpg"),
+    src: asset("/departments/portal-morph/00-idle.jpg"),
     isDefault: true,
   },
-  {
-    id: "pva-mid",
-    src: asset("/departments/coffee-pod/02-pva-mid.jpg"),
+  ...BIO_STEPS.map((step) => ({
+    id: `bio-${step}`,
+    src: asset(
+      `/departments/portal-morph/bio-${String(step).padStart(2, "0")}.jpg`,
+    ),
     isDefault: false,
-  },
-  {
-    id: "pva-focus",
-    src: asset("/departments/coffee-pod/03-pva-focus.jpg"),
+  })),
+  ...MEM_STEPS.map((step) => ({
+    id: `mem-${step}`,
+    src: asset(
+      `/departments/portal-morph/mem-${String(step).padStart(2, "0")}.jpg`,
+    ),
     isDefault: false,
-  },
-  {
-    id: "filter-mid",
-    src: asset("/departments/coffee-pod/04-filter-mid.jpg"),
-    isDefault: false,
-  },
-  {
-    id: "filter-focus",
-    src: asset("/departments/coffee-pod/05-filter-focus.jpg"),
-    isDefault: false,
-  },
+  })),
 ] as const;
 
 function SidePanel({
@@ -60,6 +57,10 @@ function SidePanel({
 }) {
   const textAlign =
     align === "end" ? "text-end items-end" : "text-start items-start";
+  const edgePad =
+    align === "end"
+      ? "pl-3 pr-4 md:pl-4 md:pr-6 lg:pr-8 xl:pr-10"
+      : "pr-3 pl-4 md:pr-4 md:pl-6 lg:pl-8 xl:pl-10";
   const enter = locale === "fa" ? "ورود به دپارتمان" : "Enter department";
 
   return (
@@ -69,7 +70,7 @@ function SidePanel({
       path={`departments/${side.id}`}
       data-side={side.id}
       dir={locale === "fa" ? "rtl" : "ltr"}
-      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 px-6 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:px-10 md:pb-24 md:pt-0 lg:px-14 ${textAlign}`}
+      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
     >
       <span
         data-slot="title"
@@ -94,8 +95,8 @@ function SidePanel({
 }
 
 /**
- * Departments portal: dual doors around a coffee-capsule slide ladder.
- * Hover runs idle → mid → focus for PVA or bottom-filter paths.
+ * Departments portal: dual doors around catalog-product morph ladders.
+ * Hover runs idle → step ladder for biodegradable or membranes.
  */
 export default function DepartmentsPortal({
   locale,
@@ -121,8 +122,8 @@ export default function DepartmentsPortal({
             alt={
               isDefault
                 ? locale === "fa"
-                  ? "کپسول قهوه تک‌مصرف با لایه PVA محلول و فیلتر متخلخل"
-                  : "Single-use coffee capsule with soluble PVA wrap and porous filter"
+                  ? "فیلم پلاستیکی که به محصولات زیست‌تخریب‌پذیر یا فیلتر غشایی بدل می‌شود"
+                  : "Plastic film that morphs into biodegradable or membrane products"
                 : ""
             }
             aria-hidden={!isDefault}
@@ -135,27 +136,27 @@ export default function DepartmentsPortal({
 
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,168,232,0.12),transparent_55%)]" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/90" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[42%]" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[42%]" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
 
       <div className="relative z-10 flex min-h-[100svh] w-full flex-col">
         <h1 className="sr-only">{pageTitle}</h1>
 
         <div
           dir="ltr"
-          className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16"
+          className="relative flex w-full flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16"
         >
-          <div className="order-3 flex flex-1 md:order-1">
+          <div className="order-3 flex w-full flex-1 md:order-1 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
             <SidePanel side={left} locale={locale} align="start" />
           </div>
 
-          {/* Mobile: keep a breathing band so the capsule stays readable between doors */}
+          {/* Mobile: breathing band so the product stays readable between doors */}
           <div
-            className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-[0.45]"
+            className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-1"
             aria-hidden
           />
 
-          <div className="order-1 flex flex-1 md:order-3">
+          <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
             <SidePanel side={right} locale={locale} align="end" />
           </div>
         </div>
