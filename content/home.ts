@@ -112,7 +112,6 @@ export const homeCopy = {
         en: "Membranes, filters, and specialized components for particle separation, flow control, liquid transfer, or gas dispersion.",
       } satisfies Localized<string>,
       cta: { fa: "ورود به دپارتمان غشاهای صنعتی", en: "Explore industrial membranes" } satisfies Localized<string>,
-      chipsLabel: { fa: "حوزه‌های کاربرد", en: "Application areas" } satisfies Localized<string>,
     },
     pva: {
       number: { fa: "۰۲", en: "02" } satisfies Localized<string>,

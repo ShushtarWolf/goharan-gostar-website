@@ -50,7 +50,7 @@ export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale })
           <div className="mt-12 text-center">
             <TransitionLink
               href={href(locale, "contact")}
-              className="inline-block rounded-full border border-cyan px-8 py-3 text-sm font-medium text-cyan transition hover:bg-cyan hover:text-graphite"
+              className={`inline-block ${typo.linkCta}`}
             >
               {labelWithLtrDomains(t(collab.cta, locale))}
             </TransitionLink>
@@ -88,7 +88,7 @@ export default function HomeCollabArticlesAbadis({ locale }: { locale: Locale })
               href={abadis.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${typo.stackLg} inline-block rounded-full bg-cyan px-8 py-3 text-sm font-semibold text-graphite transition hover:bg-mist md:text-base`}
+              className={`${typo.stackLg} inline-block ${typo.linkCta}`}
             >
               {labelWithLtrDomains(t(abadis.cta, locale))}
             </a>

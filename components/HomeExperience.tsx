@@ -512,7 +512,7 @@ export default function HomeExperience({
           </p>
           <a
             href={href(locale, "contact")}
-            className={`${typo.stackXl} inline-block rounded-full bg-cyan px-8 py-3 text-sm font-semibold text-graphite transition hover:bg-mist md:text-base`}
+            className={`${typo.stackXl} inline-block ${typo.linkCta}`}
           >
             {t(ui.ctaContact, locale)}
           </a>
