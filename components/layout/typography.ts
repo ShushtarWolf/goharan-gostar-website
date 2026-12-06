@@ -18,7 +18,7 @@ export const typo = {
   bodyOnDarkSm:
     "text-base leading-8 text-mist/80 md:text-lg md:leading-9",
   linkCta:
-    "text-lg tracking-[0.15em] text-cyan transition hover:text-mist md:text-xl",
+    "text-xl font-semibold tracking-[0.12em] text-cyan transition hover:text-mist md:text-2xl",
   categoryLabel:
     "text-[11px] font-medium tracking-[0.35em] text-cyan md:text-xs",
   sectionX: "px-6 md:px-12",
