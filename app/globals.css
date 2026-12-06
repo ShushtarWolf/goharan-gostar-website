@@ -87,6 +87,25 @@ body {
   animation: typo-fill-progress 1.2s linear both;
 }
 
+/* Settled fill: no soft mask / ghost / glow leftover on dots (e.g. پ). */
+.typo-fill-host.is-complete {
+  --typo-fill: 100%;
+  animation: none;
+}
+
+.typo-fill-host.is-complete .typo-fill-ink {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.typo-fill-host.is-complete .typo-fill-glow {
+  display: none;
+}
+
+.typo-fill-host.is-complete .typo-fill-ghost {
+  opacity: 0;
+}
+
 @keyframes typo-fill-progress {
   from { --typo-fill: 0%; }
   to { --typo-fill: 100%; }
