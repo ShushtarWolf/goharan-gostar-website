@@ -1,12 +1,15 @@
 import DepartmentFrame from "@/components/departments/DepartmentFrame";
-import DepartmentHero from "@/components/departments/DepartmentHero";
-import { EmptyPhotoSlot } from "@/components/departments/DepartmentPhoto";
+import DepartmentsPortal from "@/components/departments/DepartmentsPortal";
+import Copy from "@/components/departments/Copy";
 import PageContent from "@/components/layout/PageContent";
-import TransitionLink from "@/components/motion/TransitionLink";
-import { departments, departmentsPage } from "@/content/departments";
+import { typo } from "@/components/layout/typography";
+import {
+  departments,
+  departmentsPage,
+  getDepartment,
+} from "@/content/departments";
 import { ui } from "@/content/ui";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import { href } from "@/lib/paths";
 import { notFound } from "next/navigation";
 
 export default async function DepartmentsPage({
@@ -18,31 +21,40 @@ export default async function DepartmentsPage({
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
 
+  const biodegradable = getDepartment("biodegradable");
+  const membranes = getDepartment("industrial-membranes");
+  if (!biodegradable || !membranes) notFound();
+
   return (
     <DepartmentFrame locale={locale}>
-      <DepartmentHero
+      <DepartmentsPortal
         locale={locale}
-        eyebrow={ui.brand}
-        title={t(departmentsPage.title, locale)}
-        lede={t(departmentsPage.intro, locale)}
+        brand={ui.brand}
+        pageTitle={t(departmentsPage.title, locale)}
+        biodegradable={{
+          id: "biodegradable",
+          title: t(biodegradable.title, locale),
+          chips: biodegradable.groups.map((group) => t(group.title, locale)),
+        }}
+        membranes={{
+          id: "industrial-membranes",
+          title: t(membranes.title, locale),
+          chips: membranes.groups.slice(0, 4).map((group) => t(group.title, locale)),
+        }}
       />
-      <PageContent width="6xl" variant="soft">
-        <div className="grid gap-8 md:grid-cols-2">
+      <PageContent width="3xl" variant="soft">
+        <Copy
+          as="p"
+          locale={locale}
+          text={t(departmentsPage.intro, locale)}
+          className={`${typo.bodyOnDark} text-center`}
+        />
+        {/* Keep department destinations reachable for crawlers / no-JS */}
+        <ul className="sr-only">
           {departments.map((department) => (
-            <TransitionLink
-              key={department.id}
-              href={href(locale, `departments/${department.id}`)}
-              locale={locale}
-              path={`departments/${department.id}`}
-              className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-cyan/35 hover:bg-white/[0.06]"
-            >
-              <EmptyPhotoSlot className="aspect-[4/3] w-full" />
-              <h2 className="px-3 pb-4 pt-6 text-center font-display text-2xl font-semibold leading-snug text-mist md:text-3xl">
-                {t(department.title, locale)}
-              </h2>
-            </TransitionLink>
+            <li key={department.id}>{t(department.title, locale)}</li>
           ))}
-        </div>
+        </ul>
       </PageContent>
     </DepartmentFrame>
   );
