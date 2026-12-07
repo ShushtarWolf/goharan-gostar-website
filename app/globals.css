@@ -363,24 +363,24 @@ body {
   text-transform: none !important;
 }
 
-/* Departments portal: equal-weight idle; hover only accents one path.
+/* Departments portal: equal-weight idle; hover/active accents one path.
    Plain CSS avoids Tailwind utility source-order fights on nested opacity. */
-.departments-portal [data-side]:hover [data-slot="title"],
-.departments-portal [data-side]:focus-visible [data-slot="title"] {
-  color: var(--cyan);
-}
+.departments-portal [data-side][data-active="true"] [data-slot="blurb"],
 .departments-portal [data-side]:hover [data-slot="blurb"],
 .departments-portal [data-side]:focus-visible [data-slot="blurb"] {
   color: color-mix(in srgb, var(--mist) 88%, transparent);
 }
+.departments-portal [data-side][data-active="true"] [data-slot="cta"],
 .departments-portal [data-side]:hover [data-slot="cta"],
 .departments-portal [data-side]:focus-visible [data-slot="cta"] {
   color: var(--mist);
 }
 
 /* Soft dim only — both doors stay readable at rest and on hover */
+.departments-portal:has([data-side="biodegradable"][data-active="true"]) [data-side="industrial-membranes"],
 .departments-portal:has([data-side="biodegradable"]:hover) [data-side="industrial-membranes"],
 .departments-portal:has([data-side="biodegradable"]:focus-visible) [data-side="industrial-membranes"],
+.departments-portal:has([data-side="industrial-membranes"][data-active="true"]) [data-side="biodegradable"],
 .departments-portal:has([data-side="industrial-membranes"]:hover) [data-side="biodegradable"],
 .departments-portal:has([data-side="industrial-membranes"]:focus-visible) [data-side="biodegradable"] {
   opacity: 0.62;
@@ -389,4 +389,86 @@ body {
 /* Morph opacities are driven by GSAP in DepartmentsPortal (adjacent-frame scrub). */
 .departments-portal img[data-pod] {
   will-change: opacity;
+}
+
+/* Bio: dissolve title — char spans stay layout-stable for Persian */
+.departments-portal [data-text="dissolve"] {
+  color: var(--mist);
+}
+.departments-portal [data-side="biodegradable"][data-active="true"] [data-text="dissolve"],
+.departments-portal [data-side="biodegradable"]:hover [data-text="dissolve"],
+.departments-portal [data-side="biodegradable"]:focus-visible [data-text="dissolve"] {
+  color: var(--cyan);
+}
+.departments-portal .portal-dissolve-char {
+  will-change: transform, opacity, filter;
+}
+
+/* Industrial: halftone + light extrusion (title only) */
+.departments-portal .portal-halftone {
+  position: relative;
+  display: inline-block;
+  color: var(--mist);
+}
+.departments-portal .portal-halftone__depth,
+.departments-portal .portal-halftone__face {
+  display: block;
+}
+.departments-portal .portal-halftone__depth {
+  position: absolute;
+  inset: 0;
+  color: color-mix(in srgb, var(--cyan) 55%, #062033);
+  opacity: 0.22;
+  transform: translate(0, 0);
+  pointer-events: none;
+  user-select: none;
+}
+.departments-portal .portal-halftone__face {
+  position: relative;
+  color: var(--mist);
+  background-image: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+
+.departments-portal [data-side="industrial-membranes"][data-active="true"] .portal-halftone__face,
+.departments-portal [data-side="industrial-membranes"]:hover .portal-halftone__face,
+.departments-portal [data-side="industrial-membranes"]:focus-visible .portal-halftone__face {
+  color: transparent;
+  background-image:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--cyan) 92%, white) 0.85px,
+      transparent 1.05px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--mist) 92%, var(--cyan)),
+      color-mix(in srgb, var(--cyan) 70%, var(--mist))
+    );
+  background-size:
+    3.5px 3.5px,
+    100% 100%;
+  background-position:
+    0 0,
+    0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: contrast(1.05);
+}
+
+.departments-portal [data-side="industrial-membranes"][data-active="true"] .portal-halftone__depth,
+.departments-portal [data-side="industrial-membranes"]:hover .portal-halftone__depth,
+.departments-portal [data-side="industrial-membranes"]:focus-visible .portal-halftone__depth {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .departments-portal .portal-dissolve-char,
+  .departments-portal .portal-halftone__depth,
+  .departments-portal .portal-halftone__face {
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
 }

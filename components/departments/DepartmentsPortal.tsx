@@ -9,11 +9,14 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
   type FocusEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
 
 type SideId = "biodegradable" | "industrial-membranes";
+type TitleMotion = "dissolve" | "halftone";
 
 type Side = {
   id: SideId;
@@ -32,6 +35,8 @@ const STEP_COUNT = 7;
 const STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
 const MORPH_DURATION = 2.6;
 const RETURN_DURATION = 1.1;
+const TEXT_IN = 0.9;
+const TEXT_OUT = 0.45;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
@@ -55,6 +60,21 @@ const POD_FRAMES = [
     isDefault: false,
   })),
 ] as const;
+
+function prefersReducedMotion() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function segmentGraphemes(text: string): string[] {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    const segmenter = new Intl.Segmenter(undefined, {
+      granularity: "grapheme",
+    });
+    return Array.from(segmenter.segment(text), (part) => part.segment);
+  }
+  return Array.from(text);
+}
 
 /**
  * Soft adjacent-frame blend: progress 0 = idle, 1 = final product.
@@ -96,19 +116,55 @@ function clearLadder(
   }
 }
 
+function DissolveTitle({ text }: { text: string }) {
+  const chars = segmentGraphemes(text);
+  return (
+    <span data-slot="title" data-text="dissolve" aria-label={text}>
+      {chars.map((char, index) => (
+        <span
+          key={`${index}-${char}`}
+          data-char
+          className="portal-dissolve-char inline-block"
+          aria-hidden="true"
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function HalftoneTitle({ text }: { text: string }) {
+  return (
+    <span data-slot="title" data-text="halftone" className="portal-halftone">
+      <span className="portal-halftone__depth" aria-hidden="true">
+        {text}
+      </span>
+      <span className="portal-halftone__face">{text}</span>
+    </span>
+  );
+}
+
 function SidePanel({
   side,
   locale,
   align,
+  motion,
+  active,
   onActivate,
   onDeactivate,
 }: {
   side: Side;
   locale: Locale;
   align: "start" | "end";
+  motion: TitleMotion;
+  active: boolean;
   onActivate: (side: SideId) => void;
   onDeactivate: (side: SideId) => void;
 }) {
+  const rootRef = useRef<HTMLAnchorElement | null>(null);
+  const textTween = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
+  const textPrimed = useRef(false);
   const textAlign =
     align === "end" ? "text-end items-end" : "text-start items-start";
   const edgePad =
@@ -130,12 +186,123 @@ function SidePanel({
     [onDeactivate, side.id],
   );
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    // Skip the initial idle pass so titles don't flash on mount
+    if (!textPrimed.current) {
+      textPrimed.current = true;
+      if (!active) return;
+    }
+
+    textTween.current?.kill();
+    textTween.current = null;
+
+    if (prefersReducedMotion()) return;
+
+    if (motion === "dissolve") {
+      const chars = root.querySelectorAll<HTMLElement>("[data-char]");
+      const meta = root.querySelectorAll<HTMLElement>(
+        '[data-slot="blurb"], [data-slot="cta"]',
+      );
+      if (active) {
+        gsap.set(chars, {
+          opacity: 0,
+          filter: "blur(10px)",
+          y: 10,
+          scale: 0.96,
+        });
+        gsap.set(meta, { opacity: 0, filter: "blur(6px)", y: 6 });
+        textTween.current = gsap
+          .timeline({ defaults: { ease: "power2.out" } })
+          .to(chars, {
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            scale: 1,
+            duration: TEXT_IN,
+            stagger: { each: 0.018, from: "start" },
+          })
+          .to(
+            meta,
+            {
+              opacity: 1,
+              filter: "blur(0px)",
+              y: 0,
+              duration: 0.55,
+              stagger: 0.08,
+            },
+            "-=0.55",
+          );
+      } else {
+        // Return to a clean readable idle — no leftover blur/offset
+        textTween.current = gsap.to([chars, meta], {
+          opacity: 1,
+          filter: "blur(0px)",
+          y: 0,
+          scale: 1,
+          duration: TEXT_OUT,
+          ease: "power2.out",
+          onComplete: () => {
+            gsap.set([chars, meta], { clearProps: "filter,transform,opacity" });
+          },
+        });
+      }
+      return () => {
+        textTween.current?.kill();
+      };
+    }
+
+    // Halftone: settle the extruded stack when selected
+    const face = root.querySelector<HTMLElement>(".portal-halftone__face");
+    const depth = root.querySelector<HTMLElement>(".portal-halftone__depth");
+    const meta = root.querySelectorAll<HTMLElement>(
+      '[data-slot="blurb"], [data-slot="cta"]',
+    );
+    if (!face || !depth) return;
+
+    if (active) {
+      gsap.set(depth, { x: 0, y: 0, opacity: 0.25 });
+      gsap.set(face, { x: 0, y: 0 });
+      textTween.current = gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .to(depth, { x: 3, y: 4, opacity: 0.55, duration: TEXT_IN * 0.85 }, 0)
+        .to(face, { x: -1, y: -1, duration: TEXT_IN * 0.85 }, 0)
+        .fromTo(
+          meta,
+          { opacity: 0.7, y: 4 },
+          { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
+          0.15,
+        );
+    } else {
+      textTween.current = gsap
+        .timeline({ defaults: { ease: "power2.inOut" } })
+        .to(depth, { x: 0, y: 0, opacity: 0.2, duration: TEXT_OUT }, 0)
+        .to(face, { x: 0, y: 0, duration: TEXT_OUT }, 0);
+    }
+
+    return () => {
+      textTween.current?.kill();
+    };
+  }, [active, motion]);
+
+  let titleNode: ReactNode;
+  if (motion === "dissolve") {
+    titleNode = <DissolveTitle text={side.title} />;
+  } else {
+    titleNode = <HalftoneTitle text={side.title} />;
+  }
+
   return (
     <TransitionLink
+      ref={rootRef}
       href={href(locale, `departments/${side.id}`)}
       locale={locale}
       path={`departments/${side.id}`}
       data-side={side.id}
+      data-active={active ? "true" : "false"}
+      data-motion={motion}
       dir={locale === "fa" ? "rtl" : "ltr"}
       onPointerEnter={handleEnter}
       onPointerLeave={handleLeave}
@@ -144,10 +311,13 @@ function SidePanel({
       className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
     >
       <span
-        data-slot="title"
-        className="max-w-[11ch] font-display text-3xl font-semibold leading-[1.12] text-mist transition duration-500 md:text-4xl lg:text-5xl xl:text-[3.25rem]"
+        className={`max-w-[11ch] font-display text-3xl font-semibold leading-[1.12] text-mist md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
+          motion === "dissolve"
+            ? "portal-title-dissolve"
+            : "portal-title-halftone-wrap"
+        }`}
       >
-        {side.title}
+        {titleNode}
       </span>
       <span
         data-slot="blurb"
@@ -168,6 +338,7 @@ function SidePanel({
 /**
  * Departments portal: dual doors around catalog-product morph ladders.
  * GSAP scrubs idle → product with soft adjacent-frame blends.
+ * Bio title dissolves in; membranes title uses a halftone extruded stack.
  */
 export default function DepartmentsPortal({
   locale,
@@ -177,6 +348,7 @@ export default function DepartmentsPortal({
 }: Props) {
   const left = membranes;
   const right = biodegradable;
+  const [activeSide, setActiveSide] = useState<SideId | null>(null);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const idleRef = useRef<HTMLImageElement | null>(null);
@@ -186,16 +358,11 @@ export default function DepartmentsPortal({
   const memRefs = useRef<Array<HTMLImageElement | null>>(
     Array.from({ length: STEP_COUNT }, () => null),
   );
-  const activeSide = useRef<SideId | null>(null);
+  const activeSideRef = useRef<SideId | null>(null);
   const bioProgress = useRef({ value: 0 });
   const memProgress = useRef({ value: 0 });
   const bioTween = useRef<gsap.core.Tween | null>(null);
   const memTween = useRef<gsap.core.Tween | null>(null);
-
-  const prefersReducedMotion = useCallback(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
 
   const paintBio = useCallback((value: number) => {
     paintLadder(value, idleRef.current, bioRefs.current);
@@ -232,7 +399,8 @@ export default function DepartmentsPortal({
 
   const activate = useCallback(
     (side: SideId) => {
-      activeSide.current = side;
+      activeSideRef.current = side;
+      setActiveSide(side);
       resetOtherLadder(side);
 
       const reduced = prefersReducedMotion();
@@ -268,19 +436,14 @@ export default function DepartmentsPortal({
         });
       }
     },
-    [
-      paintBio,
-      paintMem,
-      prefersReducedMotion,
-      resetOtherLadder,
-      stopSide,
-    ],
+    [paintBio, paintMem, resetOtherLadder, stopSide],
   );
 
   const deactivate = useCallback(
     (side: SideId) => {
-      if (activeSide.current !== side) return;
-      activeSide.current = null;
+      if (activeSideRef.current !== side) return;
+      activeSideRef.current = null;
+      setActiveSide(null);
       stopSide(side);
 
       const reduced = prefersReducedMotion();
@@ -316,7 +479,7 @@ export default function DepartmentsPortal({
         });
       }
     },
-    [paintBio, paintMem, prefersReducedMotion, stopSide],
+    [paintBio, paintMem, stopSide],
   );
 
   useEffect(() => {
@@ -389,6 +552,8 @@ export default function DepartmentsPortal({
               side={left}
               locale={locale}
               align="start"
+              motion="halftone"
+              active={activeSide === left.id}
               onActivate={activate}
               onDeactivate={deactivate}
             />
@@ -404,6 +569,8 @@ export default function DepartmentsPortal({
               side={right}
               locale={locale}
               align="end"
+              motion="dissolve"
+              active={activeSide === right.id}
               onActivate={activate}
               onDeactivate={deactivate}
             />
