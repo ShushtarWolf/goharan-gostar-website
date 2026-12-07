@@ -48,10 +48,11 @@ const DISSOLVE_IDLE = {
   drip: 0,
 } as const;
 
+/** Keep letter bodies readable; melt only the bottom tips into filaments. */
 const DISSOLVE_ACTIVE = {
-  solid: "38%",
-  fade: "72%",
-  drip: 0.85,
+  solid: "72%",
+  fade: "96%",
+  drip: 0.5,
 } as const;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
@@ -150,8 +151,8 @@ function DissolveLine({ text }: { text: string }) {
 }
 
 /**
- * One dissolve unit per line so محصولات melts too (a single block mask
- * only dissolved the bottom of the last line).
+ * One dissolve unit per whitespace-separated line so محصولات melts too.
+ * Each line is nowrap so زیست‌تخریب‌پذیر never orphans a letter.
  */
 function DissolveTitle({ text }: { text: string }) {
   const lines = text.trim().split(/\s+/).filter(Boolean);
@@ -263,7 +264,7 @@ function SidePanel({
           });
           if (drip) gsap.set(drip, { y: 0 });
           if (spray) gsap.set(spray, { opacity: 0, y: 0 });
-          const at = index * 0.06;
+          const at = index * 0.05;
           tl.to(
             line,
             {
@@ -274,12 +275,12 @@ function SidePanel({
             },
             at,
           );
-          if (drip) tl.to(drip, { y: 10, duration: TEXT_IN }, at);
+          if (drip) tl.to(drip, { y: 8, duration: TEXT_IN }, at);
           if (spray) {
             tl.to(
               spray,
-              { opacity: 0.4, y: 12, duration: TEXT_IN * 0.95 },
-              at + 0.05,
+              { opacity: 0.28, y: 10, duration: TEXT_IN * 0.95 },
+              at + 0.08,
             );
           }
         });
@@ -368,10 +369,10 @@ function SidePanel({
       className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
     >
       <span
-        className={`w-full max-w-full font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:max-w-[13ch] md:text-4xl lg:max-w-[12ch] lg:text-5xl xl:text-[3.25rem] ${
+        className={`w-full max-w-full font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
           motion === "dissolve"
-            ? "portal-title-dissolve"
-            : "portal-title-halftone-wrap"
+            ? "portal-title-dissolve md:max-w-[18ch] lg:max-w-[17ch]"
+            : "portal-title-halftone-wrap md:max-w-[13ch] lg:max-w-[12ch]"
         }`}
       >
         {titleNode}
@@ -552,7 +553,16 @@ export default function DepartmentsPortal({
     };
   }, []);
 
-  // Mobile: scroll-scrub between biodegradable (top) and membranes (bottom)
+  // Keep scrub callbacks stable so ScrollTrigger is not torn down every render
+  const scrubApi = useRef({
+    paintBio,
+    paintMem,
+    stopSide,
+    setActiveSide,
+  });
+  scrubApi.current = { paintBio, paintMem, stopSide, setActiveSide };
+
+  // Mobile: scroll-scrub idle → bio → membranes
   useEffect(() => {
     const section = rootRef.current;
     if (!section) return;
@@ -560,50 +570,62 @@ export default function DepartmentsPortal({
     const mm = gsap.matchMedia();
     mm.add("(max-width: 767px)", () => {
       setScrubMode(true);
+
+      const applyScrub = (p: number) => {
+        const api = scrubApi.current;
+        // 0–12%: idle
+        if (p < 0.12) {
+          if (activeSideRef.current) {
+            const prev = activeSideRef.current;
+            activeSideRef.current = null;
+            api.setActiveSide(null);
+            api.stopSide(prev);
+            bioProgress.current.value = 0;
+            memProgress.current.value = 0;
+            clearLadder(idleRef.current, bioRefs.current, true);
+            clearLadder(null, memRefs.current, false);
+          }
+          return;
+        }
+        // 12–50%: biodegradable morph
+        if (p < 0.5) {
+          const bioP = Math.min(1, Math.max(0, (p - 0.12) / 0.34));
+          if (activeSideRef.current !== "biodegradable") {
+            activeSideRef.current = "biodegradable";
+            api.setActiveSide("biodegradable");
+            api.stopSide("industrial-membranes");
+            memProgress.current.value = 0;
+            clearLadder(null, memRefs.current, false);
+          }
+          bioProgress.current.value = bioP;
+          api.paintBio(bioP);
+          return;
+        }
+        // 50–100%: industrial membranes morph
+        const memP = Math.min(1, Math.max(0, (p - 0.5) / 0.42));
+        if (activeSideRef.current !== "industrial-membranes") {
+          activeSideRef.current = "industrial-membranes";
+          api.setActiveSide("industrial-membranes");
+          api.stopSide("biodegradable");
+          bioProgress.current.value = 0;
+          clearLadder(null, bioRefs.current, false);
+        }
+        memProgress.current.value = memP;
+        api.paintMem(memP);
+      };
+
       const st = ScrollTrigger.create({
         trigger: section,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.55,
-        onUpdate: (self) => {
-          const p = self.progress;
-          // Top band stays idle so titles don't melt on first paint
-          if (p < 0.08) {
-            if (activeSideRef.current) {
-              const prev = activeSideRef.current;
-              activeSideRef.current = null;
-              setActiveSide(null);
-              stopSide(prev);
-              bioProgress.current.value = 0;
-              memProgress.current.value = 0;
-              clearLadder(idleRef.current, bioRefs.current, true);
-              clearLadder(null, memRefs.current, false);
-            }
-            return;
-          }
-          // Then bio, then membranes
-          if (p < 0.52) {
-            const bioP = Math.min(1, Math.max(0, (p - 0.08) / 0.4));
-            if (activeSideRef.current !== "biodegradable") {
-              activate("biodegradable", { immediate: true, progress: bioP });
-            } else {
-              bioProgress.current.value = bioP;
-              paintBio(bioP);
-            }
-          } else {
-            const memP = Math.min(1, Math.max(0, (p - 0.52) / 0.4));
-            if (activeSideRef.current !== "industrial-membranes") {
-              activate("industrial-membranes", {
-                immediate: true,
-                progress: memP,
-              });
-            } else {
-              memProgress.current.value = memP;
-              paintMem(memP);
-            }
-          }
-        },
+        scrub: 0.35,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => applyScrub(self.progress),
+        onRefresh: (self) => applyScrub(self.progress),
       });
+
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+
       return () => {
         st.kill();
         setScrubMode(false);
@@ -613,7 +635,7 @@ export default function DepartmentsPortal({
     return () => {
       mm.revert();
     };
-  }, [activate, paintBio, paintMem, stopSide]);
+  }, []);
 
   const bindFrame = (id: string, node: HTMLImageElement | null) => {
     if (id === "idle") {
@@ -634,7 +656,7 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite max-md:min-h-[220svh]"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite max-md:min-h-[240svh]"
       aria-label={pageTitle}
       data-scrub={scrubMode ? "true" : "false"}
     >
