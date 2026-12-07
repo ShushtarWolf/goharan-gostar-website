@@ -1,5 +1,6 @@
 "use client";
 
+import DissolveCanvasTitle from "@/components/departments/DissolveCanvasTitle";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { asset } from "@/lib/asset";
 import type { Locale } from "@/lib/i18n";
@@ -109,46 +110,6 @@ function clearLadder(
   }
 }
 
-/**
- * MOMENTUM melt without masking the live face:
- * - face stays fully opaque (Persian joining + یر never clipped by masks)
- * - melt/dust live under the baseline as underlays only
- */
-function DissolveLine({ text }: { text: string }) {
-  return (
-    <span data-dissolve="root" className="portal-dissolve">
-      <span className="portal-dissolve__melt" data-dissolve="melt" aria-hidden="true">
-        {text}
-      </span>
-      <span
-        className="portal-dissolve__dust"
-        data-dissolve="dust"
-        aria-hidden="true"
-      />
-      <span className="portal-dissolve__face" data-dissolve="face">
-        {text}
-      </span>
-    </span>
-  );
-}
-
-/** One unit per line so محصولات and زیست‌تخریب‌پذیر both melt. */
-function DissolveTitle({ text }: { text: string }) {
-  const lines = text.trim().split(/\s+/).filter(Boolean);
-  return (
-    <span
-      data-slot="title"
-      data-text="dissolve"
-      className="portal-dissolve-stack"
-      aria-label={text}
-    >
-      {lines.map((line) => (
-        <DissolveLine key={line} text={line} />
-      ))}
-    </span>
-  );
-}
-
 function HalftoneTitle({ text }: { text: string }) {
   return (
     <span data-slot="title" data-text="halftone" className="portal-halftone">
@@ -219,74 +180,19 @@ function SidePanel({
       if (prefersReducedMotion()) return;
 
       if (motion === "dissolve") {
-        const lines = root.querySelectorAll<HTMLElement>(
-          '[data-dissolve="root"]',
-        );
+        // Title melt is owned by DissolveCanvasTitle (bitmap dissolve).
         const meta = root.querySelectorAll<HTMLElement>(
           '[data-slot="blurb"], [data-slot="cta"]',
         );
-        if (!lines.length) return;
-
-        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+        if (!meta.length) return;
         if (active) {
-          gsap.set(meta, { opacity: 0.55, y: 8 });
-          lines.forEach((line, index) => {
-            const melt = line.querySelector<HTMLElement>(
-              '[data-dissolve="melt"]',
-            );
-            const dust = line.querySelector<HTMLElement>(
-              '[data-dissolve="dust"]',
-            );
-            const at = index * 0.07;
-            if (melt) {
-              gsap.set(melt, { opacity: 0, y: 0, scaleY: 1 });
-              tl.to(
-                melt,
-                {
-                  opacity: 0.9,
-                  y: 18,
-                  scaleY: 1.35,
-                  duration: TEXT_IN,
-                  transformOrigin: "50% 0%",
-                },
-                at,
-              );
-            }
-            if (dust) {
-              gsap.set(dust, { opacity: 0, y: 0 });
-              tl.to(
-                dust,
-                { opacity: 0.55, y: 22, duration: TEXT_IN * 0.95 },
-                at + 0.1,
-              );
-            }
-          });
-          tl.to(
+          gsap.fromTo(
             meta,
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
-            0.18,
+            { opacity: 0.55, y: 8 },
+            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" },
           );
         } else {
-          lines.forEach((line, index) => {
-            const melt = line.querySelector<HTMLElement>(
-              '[data-dissolve="melt"]',
-            );
-            const dust = line.querySelector<HTMLElement>(
-              '[data-dissolve="dust"]',
-            );
-            const at = index * 0.03;
-            if (melt) {
-              tl.to(
-                melt,
-                { opacity: 0, y: 0, scaleY: 1, duration: TEXT_OUT },
-                at,
-              );
-            }
-            if (dust) {
-              tl.to(dust, { opacity: 0, y: 0, duration: TEXT_OUT }, at);
-            }
-          });
-          tl.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT }, 0);
+          gsap.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT });
         }
         return;
       }
@@ -326,7 +232,13 @@ function SidePanel({
 
   let titleNode: ReactNode;
   if (motion === "dissolve") {
-    titleNode = <DissolveTitle text={side.title} />;
+    titleNode = (
+      <DissolveCanvasTitle
+        text={side.title}
+        active={active}
+        rtl={locale === "fa"}
+      />
+    );
   } else {
     titleNode = <HalftoneTitle text={side.title} />;
   }
