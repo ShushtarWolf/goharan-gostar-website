@@ -49,9 +49,9 @@ const DISSOLVE_IDLE = {
 } as const;
 
 const DISSOLVE_ACTIVE = {
-  solid: "42%",
-  fade: "78%",
-  drip: 1,
+  solid: "38%",
+  fade: "72%",
+  drip: 0.85,
 } as const;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
@@ -274,9 +274,13 @@ function SidePanel({
             },
             at,
           );
-          if (drip) tl.to(drip, { y: 14, duration: TEXT_IN }, at);
+          if (drip) tl.to(drip, { y: 10, duration: TEXT_IN }, at);
           if (spray) {
-            tl.to(spray, { opacity: 1, y: 22, duration: TEXT_IN * 0.95 }, at + 0.05);
+            tl.to(
+              spray,
+              { opacity: 0.4, y: 12, duration: TEXT_IN * 0.95 },
+              at + 0.05,
+            );
           }
         });
         tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.15);
@@ -563,9 +567,23 @@ export default function DepartmentsPortal({
         scrub: 0.55,
         onUpdate: (self) => {
           const p = self.progress;
-          // First half → bio, second half → membranes
-          if (p < 0.5) {
-            const bioP = Math.min(1, Math.max(0, p / 0.42));
+          // Top band stays idle so titles don't melt on first paint
+          if (p < 0.08) {
+            if (activeSideRef.current) {
+              const prev = activeSideRef.current;
+              activeSideRef.current = null;
+              setActiveSide(null);
+              stopSide(prev);
+              bioProgress.current.value = 0;
+              memProgress.current.value = 0;
+              clearLadder(idleRef.current, bioRefs.current, true);
+              clearLadder(null, memRefs.current, false);
+            }
+            return;
+          }
+          // Then bio, then membranes
+          if (p < 0.52) {
+            const bioP = Math.min(1, Math.max(0, (p - 0.08) / 0.4));
             if (activeSideRef.current !== "biodegradable") {
               activate("biodegradable", { immediate: true, progress: bioP });
             } else {
@@ -573,7 +591,7 @@ export default function DepartmentsPortal({
               paintBio(bioP);
             }
           } else {
-            const memP = Math.min(1, Math.max(0, (p - 0.5) / 0.42));
+            const memP = Math.min(1, Math.max(0, (p - 0.52) / 0.4));
             if (activeSideRef.current !== "industrial-membranes") {
               activate("industrial-membranes", {
                 immediate: true,
@@ -595,7 +613,7 @@ export default function DepartmentsPortal({
     return () => {
       mm.revert();
     };
-  }, [activate, paintBio, paintMem]);
+  }, [activate, paintBio, paintMem, stopSide]);
 
   const bindFrame = (id: string, node: HTMLImageElement | null) => {
     if (id === "idle") {
