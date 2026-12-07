@@ -12,7 +12,9 @@
     "photos:cutout": "node scripts/photos-cutout.mjs",
     "photos:normalize": "node scripts/photos-cutout.mjs",
     "photos:qa-sheet": "node scripts/photos-qa-sheet.mjs",
-    "photos:placeholder-agricultural": "node scripts/generate-agricultural-placeholder.mjs"
+    "photos:placeholder-agricultural": "node scripts/generate-agricultural-placeholder.mjs",
+    "article:pva:extract": "python3 scripts/extract-pva-article.py",
+    "article:pva:images": "node scripts/optimize-article-images.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

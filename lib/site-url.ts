@@ -1,0 +1,7 @@
+/** Canonical public site origin (no trailing slash). */
+export function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://goharangostar.com").replace(
+    /\/$/,
+    "",
+  );
+}

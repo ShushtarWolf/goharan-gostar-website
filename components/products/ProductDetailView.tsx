@@ -7,6 +7,7 @@ import PageContent from "@/components/layout/PageContent";
 import InnerPageHero from "@/components/layout/InnerPageHero";
 import PageShell from "@/components/layout/PageShell";
 import { typo } from "@/components/layout/typography";
+import { relatedArticleSlugForProduct } from "@/content/articles";
 import type { Product } from "@/content/products.types";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
@@ -22,6 +23,7 @@ export default function ProductDetailView({
   const specs = product.specsTable ? t(product.specsTable, locale) : null;
   const features = t(product.features, locale);
   const intro = t(product.intro, locale);
+  const relatedArticleSlug = relatedArticleSlugForProduct(product.slug);
 
   return (
     <PageShell>
@@ -91,6 +93,17 @@ export default function ProductDetailView({
                   : undefined
               }
             />
+          </section>
+        ) : null}
+
+        {relatedArticleSlug && locale === "fa" ? (
+          <section className="mt-12 border-t border-white/10 pt-8" data-reveal>
+            <TransitionLink
+              href={href(locale, `articles/${relatedArticleSlug}`)}
+              className={`${typo.linkCta} text-base`}
+            >
+              {t(ui.productDetail.relatedArticle, locale)}
+            </TransitionLink>
           </section>
         ) : null}
       </PageContent>

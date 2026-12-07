@@ -73,6 +73,7 @@ function SocialButton({
 export default function SiteFooter({ locale }: { locale: Locale }) {
   const links: { label: string; url: string; internal?: boolean }[] = [
     { label: t(ui.footerNav.news, locale), url: href(locale, "news"), internal: true },
+    { label: t(ui.footerNav.articles, locale), url: href(locale, "articles"), internal: true },
     { label: t(ui.footerNav.knowledge, locale), url: href(locale, "knowledge"), internal: true },
     { label: t(ui.footerNav.products, locale), url: href(locale, "products"), internal: true },
     { label: t(ui.footerNav.departments, locale), url: href(locale, "departments"), internal: true },

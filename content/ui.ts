@@ -35,6 +35,7 @@ export const ui = {
   } satisfies Record<string, Localized<string>>,
   footerNav: {
     news: { fa: "اخبار", en: "News" },
+    articles: { fa: "مقالات", en: "Articles" },
     knowledge: { fa: "پایگاه دانش", en: "Knowledge base" },
     products: { fa: "محصولات", en: "Products" },
     departments: { fa: "دپارتمان‌ها", en: "Departments" },
@@ -97,6 +98,10 @@ export const ui = {
       en: "The specifications table will be updated with final data soon.",
     },
     back: { fa: "بازگشت به محصولات", en: "Back to products" },
+    relatedArticle: {
+      fa: "مطالعهٔ مرتبط: پلی وینیل الکل و فیلم محلول در آب",
+      en: "Related reading: PVA and water-soluble film",
+    },
     imageCredit: {
       fa: "اعتبار تصویر",
       en: "Image credit",

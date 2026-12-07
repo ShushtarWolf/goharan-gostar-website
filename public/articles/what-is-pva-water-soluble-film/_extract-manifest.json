@@ -1,0 +1,52 @@
+[
+  {
+    "index": 1,
+    "source": "word/media/image1.png",
+    "bytes": 79101
+  },
+  {
+    "index": 2,
+    "source": "word/media/image2.png",
+    "bytes": 245797
+  },
+  {
+    "index": 3,
+    "source": "word/media/image3.png",
+    "bytes": 15714
+  },
+  {
+    "index": 4,
+    "source": "word/media/image4.png",
+    "bytes": 6692
+  },
+  {
+    "index": 5,
+    "source": "word/media/image5.png",
+    "bytes": 208219
+  },
+  {
+    "index": 6,
+    "source": "word/media/image6.png",
+    "bytes": 313705
+  },
+  {
+    "index": 7,
+    "source": "word/media/image7.png",
+    "bytes": 8379
+  },
+  {
+    "index": 8,
+    "source": "word/media/image8.png",
+    "bytes": 8950
+  },
+  {
+    "index": 9,
+    "source": "word/media/image9.png",
+    "bytes": 8499
+  },
+  {
+    "index": 10,
+    "source": "word/media/image10.png",
+    "bytes": 8426
+  }
+]
