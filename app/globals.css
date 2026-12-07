@@ -391,31 +391,132 @@ body {
   will-change: opacity;
 }
 
-/* Bio: layered dissolve — keep full connected Persian string (no glyph splits) */
+/*
+ * Bio: MOMENTUM-style vertical melt dissolve.
+ * Full connected Persian string (no glyph splits).
+ * --dissolve-solid / --dissolve-fade / --dissolve-drip animated by GSAP.
+ */
 .departments-portal .portal-dissolve {
+  --dissolve-solid: 100%;
+  --dissolve-fade: 100%;
+  --dissolve-drip: 0;
   position: relative;
   display: inline-block;
+  max-width: 100%;
   color: var(--mist);
+  padding-bottom: 0.55em;
+  overflow: visible;
 }
 .departments-portal .portal-dissolve__face {
   position: relative;
   display: block;
   color: inherit;
-  will-change: transform, opacity, filter;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 var(--dissolve-solid),
+    transparent var(--dissolve-fade)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 var(--dissolve-solid),
+    transparent var(--dissolve-fade)
+  );
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
-.departments-portal .portal-dissolve__ghost {
+.departments-portal .portal-dissolve__drip {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
   display: block;
-  color: color-mix(in srgb, var(--cyan) 75%, white);
-  opacity: 0;
+  color: inherit;
+  opacity: var(--dissolve-drip);
   pointer-events: none;
   user-select: none;
-  will-change: transform, opacity, filter;
+  height: 145%;
+  /* Vertical streak melt: soft band × thin columns */
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 40%,
+      #000 54%,
+      #000 72%,
+      transparent 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #000 0 1.6px,
+      transparent 1.6px 4.8px
+    );
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 40%,
+      #000 54%,
+      #000 72%,
+      transparent 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #000 0 1.6px,
+      transparent 1.6px 4.8px
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+  filter: blur(0.25px);
 }
-.departments-portal .portal-dissolve__ghost--b {
-  color: color-mix(in srgb, var(--mist) 40%, var(--cyan));
+.departments-portal .portal-dissolve__spray {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 48%;
+  height: 70%;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--cyan) 85%, white) 0 0.7px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--cyan) 55%, transparent) 0 0.45px,
+      transparent 0.8px
+    );
+  background-size:
+    5px 7px,
+    7px 9px;
+  background-position:
+    0 0,
+    2px 3px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 25%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 25%,
+    #000 55%,
+    transparent 100%
+  );
 }
+
 .departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve,
 .departments-portal [data-side="biodegradable"]:hover .portal-dissolve,
 .departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve {
@@ -482,15 +583,35 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .departments-portal .portal-dissolve__face,
-  .departments-portal .portal-dissolve__ghost,
+  .departments-portal .portal-dissolve {
+    --dissolve-solid: 100% !important;
+    --dissolve-fade: 100% !important;
+    --dissolve-drip: 0 !important;
+    padding-bottom: 0;
+  }
+  .departments-portal .portal-dissolve__drip,
+  .departments-portal .portal-dissolve__spray {
+    display: none !important;
+  }
   .departments-portal .portal-halftone__depth,
   .departments-portal .portal-halftone__face {
     transition: none !important;
     filter: none !important;
     transform: none !important;
   }
-  .departments-portal .portal-dissolve__ghost {
-    display: none;
+}
+
+/* Mobile: keep portal copy fully readable; don’t clip titles */
+@media (max-width: 767px) {
+  .departments-portal .portal-title-dissolve,
+  .departments-portal .portal-title-halftone-wrap {
+    max-width: 100% !important;
+    overflow: visible;
+  }
+  .departments-portal .portal-dissolve {
+    width: 100%;
+  }
+  .departments-portal [data-side] {
+    overflow: visible;
   }
 }
