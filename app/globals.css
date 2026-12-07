@@ -409,8 +409,9 @@ body {
   display: inline-block;
   max-width: 100%;
   color: var(--mist);
-  padding-bottom: 0.85em;
-  overflow: visible;
+  /* Room for drips; clip so spray from line 1 never blankets line 2 */
+  padding-bottom: 1.05em;
+  overflow: hidden;
 }
 .departments-portal .portal-dissolve__face {
   position: relative;
@@ -435,42 +436,43 @@ body {
 }
 .departments-portal .portal-dissolve__drip {
   position: absolute;
-  left: -2%;
-  right: -2%;
+  left: 0;
+  right: 0;
   top: 0;
   display: block;
   color: inherit;
   opacity: var(--dissolve-drip);
   pointer-events: none;
   user-select: none;
-  height: 175%;
+  height: 165%;
+  /* Vertical streak melt — thin columns, soft falloff */
   -webkit-mask-image:
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 36%,
-      #000 48%,
-      #000 68%,
+      transparent 42%,
+      #000 52%,
+      #000 70%,
       transparent 100%
     ),
     repeating-linear-gradient(
       90deg,
-      #000 0 1.2px,
-      transparent 1.2px 3.6px
+      #000 0 1px,
+      transparent 1px 4.5px
     );
   mask-image:
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 36%,
-      #000 48%,
-      #000 68%,
+      transparent 42%,
+      #000 52%,
+      #000 70%,
       transparent 100%
     ),
     repeating-linear-gradient(
       90deg,
-      #000 0 1.2px,
-      transparent 1.2px 3.6px
+      #000 0 1px,
+      transparent 1px 4.5px
     );
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
@@ -478,52 +480,46 @@ body {
   mask-size: 100% 100%, 100% 100%;
   -webkit-mask-repeat: no-repeat, no-repeat;
   mask-repeat: no-repeat, no-repeat;
-  filter: blur(0.15px);
+  filter: blur(0.2px);
 }
+/* Sparse particle mist at the melt edge — never a solid blue sheet */
 .departments-portal .portal-dissolve__spray {
   position: absolute;
-  left: -8%;
-  right: -8%;
-  top: 40%;
-  height: 90%;
+  left: 0;
+  right: 0;
+  top: 58%;
+  height: 55%;
   pointer-events: none;
   opacity: 0;
   background-image:
     radial-gradient(
       circle,
-      color-mix(in srgb, var(--cyan) 90%, white) 0 0.85px,
-      transparent 1.15px
+      color-mix(in srgb, var(--cyan) 75%, white) 0 0.55px,
+      transparent 0.85px
     ),
     radial-gradient(
       circle,
-      color-mix(in srgb, var(--cyan) 65%, transparent) 0 0.55px,
-      transparent 0.9px
-    ),
-    radial-gradient(
-      circle,
-      color-mix(in srgb, var(--cyan) 40%, transparent) 0 0.35px,
+      color-mix(in srgb, var(--cyan) 45%, transparent) 0 0.4px,
       transparent 0.7px
     );
   background-size:
-    4px 6px,
-    6px 8px,
-    8px 11px;
+    11px 15px,
+    15px 19px;
   background-position:
     0 0,
-    2px 3px,
-    1px 5px;
+    5px 7px;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 18%,
-    #000 60%,
+    #000 30%,
+    #000 55%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 18%,
-    #000 60%,
+    #000 30%,
+    #000 55%,
     transparent 100%
   );
 }
