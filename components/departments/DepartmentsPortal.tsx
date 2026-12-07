@@ -5,6 +5,7 @@ import { asset } from "@/lib/asset";
 import type { Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   useCallback,
   useEffect,
@@ -15,6 +16,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type SideId = "biodegradable" | "industrial-membranes";
 type TitleMotion = "dissolve" | "halftone";
@@ -36,8 +39,20 @@ const STEP_COUNT = 7;
 const STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
 const MORPH_DURATION = 2.6;
 const RETURN_DURATION = 1.1;
-const TEXT_IN = 0.9;
+const TEXT_IN = 1.05;
 const TEXT_OUT = 0.45;
+
+const DISSOLVE_IDLE = {
+  solid: "100%",
+  fade: "100%",
+  drip: 0,
+} as const;
+
+const DISSOLVE_ACTIVE = {
+  solid: "42%",
+  fade: "78%",
+  drip: 1,
+} as const;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
@@ -69,7 +84,6 @@ function prefersReducedMotion() {
 
 /**
  * Soft adjacent-frame blend: progress 0 = idle, 1 = final product.
- * Neighboring frames overlap so the morph reads continuous.
  */
 function paintLadder(
   progress: number,
@@ -107,33 +121,50 @@ function clearLadder(
   }
 }
 
-/**
- * MOMENTUM-style vertical melt dissolve.
- * Full Persian string stays intact (no per-glyph splits — those break joining).
- * CSS vars --dissolve-solid / --dissolve-fade / --dissolve-drip drive the look.
- */
-function DissolveTitle({ text }: { text: string }) {
+function DissolveLine({ text }: { text: string }) {
   return (
     <span
-      data-slot="title"
-      data-text="dissolve"
       data-dissolve="root"
       className="portal-dissolve"
       style={
         {
-          ["--dissolve-solid"]: "100%",
-          ["--dissolve-fade"]: "100%",
-          ["--dissolve-drip"]: 0,
+          ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
+          ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
+          ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
         } as CSSProperties
       }
     >
       <span className="portal-dissolve__drip" data-dissolve="drip" aria-hidden="true">
         {text}
       </span>
-      <span className="portal-dissolve__spray" data-dissolve="spray" aria-hidden="true" />
+      <span
+        className="portal-dissolve__spray"
+        data-dissolve="spray"
+        aria-hidden="true"
+      />
       <span className="portal-dissolve__face" data-dissolve="face">
         {text}
       </span>
+    </span>
+  );
+}
+
+/**
+ * One dissolve unit per line so محصولات melts too (a single block mask
+ * only dissolved the bottom of the last line).
+ */
+function DissolveTitle({ text }: { text: string }) {
+  const lines = text.trim().split(/\s+/).filter(Boolean);
+  return (
+    <span
+      data-slot="title"
+      data-text="dissolve"
+      className="portal-dissolve-stack"
+      aria-label={text}
+    >
+      {lines.map((line) => (
+        <DissolveLine key={line} text={line} />
+      ))}
     </span>
   );
 }
@@ -155,6 +186,7 @@ function SidePanel({
   align,
   motion,
   active,
+  scrubMode,
   onActivate,
   onDeactivate,
 }: {
@@ -163,13 +195,13 @@ function SidePanel({
   align: "start" | "end";
   motion: TitleMotion;
   active: boolean;
+  scrubMode: boolean;
   onActivate: (side: SideId) => void;
   onDeactivate: (side: SideId) => void;
 }) {
   const rootRef = useRef<HTMLAnchorElement | null>(null);
   const textTween = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
   const textPrimed = useRef(false);
-  // Mobile: full-width readable stack. Desktop: pin copy to far edges.
   const textAlign =
     align === "end"
       ? "text-start items-stretch md:text-end md:items-end"
@@ -181,23 +213,24 @@ function SidePanel({
   const enter = locale === "fa" ? "ورود به دپارتمان" : "Enter department";
 
   const handleEnter = useCallback(() => {
+    if (scrubMode) return;
     onActivate(side.id);
-  }, [onActivate, side.id]);
+  }, [onActivate, scrubMode, side.id]);
 
   const handleLeave = useCallback(
     (event: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnchorElement>) => {
+      if (scrubMode) return;
       const next = event.relatedTarget;
       if (next instanceof Node && event.currentTarget.contains(next)) return;
       onDeactivate(side.id);
     },
-    [onDeactivate, side.id],
+    [onDeactivate, scrubMode, side.id],
   );
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    // Skip the initial idle pass so titles don't flash on mount
     if (!textPrimed.current) {
       textPrimed.current = true;
       if (!active) return;
@@ -209,65 +242,72 @@ function SidePanel({
     if (prefersReducedMotion()) return;
 
     if (motion === "dissolve") {
-      const dissolveRoot = root.querySelector<HTMLElement>(
-        '[data-dissolve="root"]',
-      );
-      const drip = root.querySelector<HTMLElement>('[data-dissolve="drip"]');
-      const spray = root.querySelector<HTMLElement>('[data-dissolve="spray"]');
+      const lines = root.querySelectorAll<HTMLElement>('[data-dissolve="root"]');
       const meta = root.querySelectorAll<HTMLElement>(
         '[data-slot="blurb"], [data-slot="cta"]',
       );
-      if (!dissolveRoot) return;
+      if (!lines.length) return;
 
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
       if (active) {
-        gsap.set(dissolveRoot, {
-          ["--dissolve-solid"]: "100%",
-          ["--dissolve-fade"]: "100%",
-          ["--dissolve-drip"]: 0,
-        });
         gsap.set(meta, { opacity: 0.55, y: 6 });
-        if (drip) gsap.set(drip, { y: 0 });
-        if (spray) gsap.set(spray, { opacity: 0, y: 0 });
-        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
-        tl.to(
-          dissolveRoot,
-          {
-            ["--dissolve-solid"]: "46%",
-            ["--dissolve-fade"]: "78%",
-            ["--dissolve-drip"]: 0.95,
-            duration: TEXT_IN * 1.15,
-          },
-          0,
-        );
-        if (drip) tl.to(drip, { y: 10, duration: TEXT_IN * 1.15 }, 0);
-        if (spray) {
-          tl.to(spray, { opacity: 1, y: 18, duration: TEXT_IN * 1.1 }, 0.08);
-        }
-        tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.2);
-        textTween.current = tl;
+        lines.forEach((line, index) => {
+          const drip = line.querySelector<HTMLElement>('[data-dissolve="drip"]');
+          const spray = line.querySelector<HTMLElement>(
+            '[data-dissolve="spray"]',
+          );
+          gsap.set(line, {
+            ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
+            ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
+            ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
+          });
+          if (drip) gsap.set(drip, { y: 0 });
+          if (spray) gsap.set(spray, { opacity: 0, y: 0 });
+          const at = index * 0.06;
+          tl.to(
+            line,
+            {
+              ["--dissolve-solid"]: DISSOLVE_ACTIVE.solid,
+              ["--dissolve-fade"]: DISSOLVE_ACTIVE.fade,
+              ["--dissolve-drip"]: DISSOLVE_ACTIVE.drip,
+              duration: TEXT_IN,
+            },
+            at,
+          );
+          if (drip) tl.to(drip, { y: 14, duration: TEXT_IN }, at);
+          if (spray) {
+            tl.to(spray, { opacity: 1, y: 22, duration: TEXT_IN * 0.95 }, at + 0.05);
+          }
+        });
+        tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.15);
       } else {
-        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
-        tl.to(
-          dissolveRoot,
-          {
-            ["--dissolve-solid"]: "100%",
-            ["--dissolve-fade"]: "100%",
-            ["--dissolve-drip"]: 0,
-            duration: TEXT_OUT,
-          },
-          0,
-        );
-        if (drip) tl.to(drip, { y: 0, duration: TEXT_OUT }, 0);
-        if (spray) tl.to(spray, { opacity: 0, y: 0, duration: TEXT_OUT }, 0);
+        lines.forEach((line, index) => {
+          const drip = line.querySelector<HTMLElement>('[data-dissolve="drip"]');
+          const spray = line.querySelector<HTMLElement>(
+            '[data-dissolve="spray"]',
+          );
+          const at = index * 0.03;
+          tl.to(
+            line,
+            {
+              ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
+              ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
+              ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
+              duration: TEXT_OUT,
+            },
+            at,
+          );
+          if (drip) tl.to(drip, { y: 0, duration: TEXT_OUT }, at);
+          if (spray) tl.to(spray, { opacity: 0, y: 0, duration: TEXT_OUT }, at);
+        });
         tl.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT }, 0);
-        textTween.current = tl;
       }
+      textTween.current = tl;
       return () => {
         textTween.current?.kill();
       };
     }
 
-    // Halftone: settle the extruded stack when selected
     const face = root.querySelector<HTMLElement>(".portal-halftone__face");
     const depth = root.querySelector<HTMLElement>(".portal-halftone__depth");
     const meta = root.querySelectorAll<HTMLElement>(
@@ -276,22 +316,22 @@ function SidePanel({
     if (!face || !depth) return;
 
     if (active) {
-      gsap.set(depth, { x: 0, y: 0, opacity: 0.25 });
+      gsap.set(depth, { x: 0, y: 0, opacity: 0.28 });
       gsap.set(face, { x: 0, y: 0 });
       textTween.current = gsap
         .timeline({ defaults: { ease: "power3.out" } })
-        .to(depth, { x: 3, y: 4, opacity: 0.55, duration: TEXT_IN * 0.85 }, 0)
+        .to(depth, { x: 4, y: 5, opacity: 0.7, duration: TEXT_IN * 0.85 }, 0)
         .to(face, { x: -1, y: -1, duration: TEXT_IN * 0.85 }, 0)
         .fromTo(
           meta,
           { opacity: 0.7, y: 4 },
           { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
-          0.15,
+          0.12,
         );
     } else {
       textTween.current = gsap
         .timeline({ defaults: { ease: "power2.inOut" } })
-        .to(depth, { x: 0, y: 0, opacity: 0.2, duration: TEXT_OUT }, 0)
+        .to(depth, { x: 0, y: 0, opacity: 0.22, duration: TEXT_OUT }, 0)
         .to(face, { x: 0, y: 0, duration: TEXT_OUT }, 0);
     }
 
@@ -349,9 +389,8 @@ function SidePanel({
 }
 
 /**
- * Departments portal: dual doors around catalog-product morph ladders.
- * GSAP scrubs idle → product with soft adjacent-frame blends.
- * Bio title dissolves in; membranes title uses a halftone extruded stack.
+ * Departments portal: dual doors + catalog morph ladders.
+ * Desktop: hover. Mobile: scroll-scrub between bio ↔ membranes.
  */
 export default function DepartmentsPortal({
   locale,
@@ -362,6 +401,7 @@ export default function DepartmentsPortal({
   const left = membranes;
   const right = biodegradable;
   const [activeSide, setActiveSide] = useState<SideId | null>(null);
+  const [scrubMode, setScrubMode] = useState(false);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const idleRef = useRef<HTMLImageElement | null>(null);
@@ -411,7 +451,9 @@ export default function DepartmentsPortal({
   );
 
   const activate = useCallback(
-    (side: SideId) => {
+    (side: SideId, opts?: { immediate?: boolean; progress?: number }) => {
+      const immediate = opts?.immediate ?? false;
+      const progress = opts?.progress;
       activeSideRef.current = side;
       setActiveSide(side);
       resetOtherLadder(side);
@@ -419,14 +461,15 @@ export default function DepartmentsPortal({
       const reduced = prefersReducedMotion();
       if (side === "biodegradable") {
         stopSide("biodegradable");
-        if (reduced) {
-          bioProgress.current.value = 1;
-          paintBio(1);
+        if (immediate || reduced) {
+          const value = progress ?? 1;
+          bioProgress.current.value = value;
+          paintBio(value);
           return;
         }
         paintBio(bioProgress.current.value);
         bioTween.current = gsap.to(bioProgress.current, {
-          value: 1,
+          value: progress ?? 1,
           duration: MORPH_DURATION,
           ease: "power2.inOut",
           overwrite: true,
@@ -434,14 +477,15 @@ export default function DepartmentsPortal({
         });
       } else {
         stopSide("industrial-membranes");
-        if (reduced) {
-          memProgress.current.value = 1;
-          paintMem(1);
+        if (immediate || reduced) {
+          const value = progress ?? 1;
+          memProgress.current.value = value;
+          paintMem(value);
           return;
         }
         paintMem(memProgress.current.value);
         memTween.current = gsap.to(memProgress.current, {
-          value: 1,
+          value: progress ?? 1,
           duration: MORPH_DURATION,
           ease: "power2.inOut",
           overwrite: true,
@@ -504,6 +548,55 @@ export default function DepartmentsPortal({
     };
   }, []);
 
+  // Mobile: scroll-scrub between biodegradable (top) and membranes (bottom)
+  useEffect(() => {
+    const section = rootRef.current;
+    if (!section) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(max-width: 767px)", () => {
+      setScrubMode(true);
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.55,
+        onUpdate: (self) => {
+          const p = self.progress;
+          // First half → bio, second half → membranes
+          if (p < 0.5) {
+            const bioP = Math.min(1, Math.max(0, p / 0.42));
+            if (activeSideRef.current !== "biodegradable") {
+              activate("biodegradable", { immediate: true, progress: bioP });
+            } else {
+              bioProgress.current.value = bioP;
+              paintBio(bioP);
+            }
+          } else {
+            const memP = Math.min(1, Math.max(0, (p - 0.5) / 0.42));
+            if (activeSideRef.current !== "industrial-membranes") {
+              activate("industrial-membranes", {
+                immediate: true,
+                progress: memP,
+              });
+            } else {
+              memProgress.current.value = memP;
+              paintMem(memP);
+            }
+          }
+        },
+      });
+      return () => {
+        st.kill();
+        setScrubMode(false);
+      };
+    });
+
+    return () => {
+      mm.revert();
+    };
+  }, [activate, paintBio, paintMem]);
+
   const bindFrame = (id: string, node: HTMLImageElement | null) => {
     if (id === "idle") {
       idleRef.current = node;
@@ -523,70 +616,75 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite max-md:min-h-[220svh]"
       aria-label={pageTitle}
+      data-scrub={scrubMode ? "true" : "false"}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {POD_FRAMES.map(({ id, src, isDefault }) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={id}
-            ref={(node) => bindFrame(id, node)}
-            data-pod={id}
-            src={src}
-            alt={
-              isDefault
-                ? locale === "fa"
-                  ? "فیلم پلاستیکی که به محصولات زیست‌تخریب‌پذیر یا فیلتر غشایی بدل می‌شود"
-                  : "Plastic film that morphs into biodegradable or membrane products"
-                : ""
-            }
-            aria-hidden={!isDefault}
-            className="absolute inset-0 h-full w-full object-contain object-center md:object-cover md:object-[center_45%]"
-            style={{ opacity: isDefault ? 1 : 0 }}
-          />
-        ))}
-      </div>
-
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,168,232,0.12),transparent_55%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/90" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
-
-      <div className="relative z-10 flex min-h-[100svh] w-full flex-col">
-        <h1 className="sr-only">{pageTitle}</h1>
-
-        <div
-          dir="ltr"
-          className="relative flex w-full flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16"
-        >
-          <div className="order-3 flex w-full flex-1 md:order-1 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
-            <SidePanel
-              side={left}
-              locale={locale}
-              align="start"
-              motion="halftone"
-              active={activeSide === left.id}
-              onActivate={activate}
-              onDeactivate={deactivate}
+      <div className="departments-portal__stage relative z-10 flex min-h-[100svh] w-full flex-col max-md:sticky max-md:top-0 max-md:h-[100svh] max-md:overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {POD_FRAMES.map(({ id, src, isDefault }) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={id}
+              ref={(node) => bindFrame(id, node)}
+              data-pod={id}
+              src={src}
+              alt={
+                isDefault
+                  ? locale === "fa"
+                    ? "فیلم پلاستیکی که به محصولات زیست‌تخریب‌پذیر یا فیلتر غشایی بدل می‌شود"
+                    : "Plastic film that morphs into biodegradable or membrane products"
+                  : ""
+              }
+              aria-hidden={!isDefault}
+              className="absolute inset-0 h-full w-full object-contain object-center md:object-cover md:object-[center_45%]"
+              style={{ opacity: isDefault ? 1 : 0 }}
             />
-          </div>
+          ))}
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,168,232,0.12),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/90" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
+
+        <div className="relative z-10 flex min-h-[100svh] w-full flex-col max-md:h-full max-md:min-h-0">
+          <h1 className="sr-only">{pageTitle}</h1>
 
           <div
-            className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-1"
-            aria-hidden
-          />
+            dir="ltr"
+            className="relative flex w-full flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16 max-md:pt-20"
+          >
+            <div className="order-3 flex w-full flex-1 md:order-1 md:max-w-[28%] md:flex-none lg:max-w-[26%] max-md:justify-end">
+              <SidePanel
+                side={left}
+                locale={locale}
+                align="start"
+                motion="halftone"
+                active={activeSide === left.id}
+                scrubMode={scrubMode}
+                onActivate={activate}
+                onDeactivate={deactivate}
+              />
+            </div>
 
-          <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
-            <SidePanel
-              side={right}
-              locale={locale}
-              align="end"
-              motion="dissolve"
-              active={activeSide === right.id}
-              onActivate={activate}
-              onDeactivate={deactivate}
+            <div
+              className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-1 max-md:min-h-[28vh]"
+              aria-hidden
             />
+
+            <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
+              <SidePanel
+                side={right}
+                locale={locale}
+                align="end"
+                motion="dissolve"
+                active={activeSide === right.id}
+                scrubMode={scrubMode}
+                onActivate={activate}
+                onDeactivate={deactivate}
+              />
+            </div>
           </div>
         </div>
       </div>

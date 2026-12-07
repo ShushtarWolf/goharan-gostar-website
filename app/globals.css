@@ -392,10 +392,15 @@ body {
 }
 
 /*
- * Bio: MOMENTUM-style vertical melt dissolve.
- * Full connected Persian string (no glyph splits).
- * --dissolve-solid / --dissolve-fade / --dissolve-drip animated by GSAP.
+ * Bio: MOMENTUM melt — one dissolve unit per title line
+ * so محصولات dissolves as well as the second line.
  */
+.departments-portal .portal-dissolve-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  max-width: 100%;
+}
 .departments-portal .portal-dissolve {
   --dissolve-solid: 100%;
   --dissolve-fade: 100%;
@@ -404,7 +409,7 @@ body {
   display: inline-block;
   max-width: 100%;
   color: var(--mist);
-  padding-bottom: 0.55em;
+  padding-bottom: 0.85em;
   overflow: visible;
 }
 .departments-portal .portal-dissolve__face {
@@ -430,43 +435,42 @@ body {
 }
 .departments-portal .portal-dissolve__drip {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: -2%;
+  right: -2%;
   top: 0;
   display: block;
   color: inherit;
   opacity: var(--dissolve-drip);
   pointer-events: none;
   user-select: none;
-  height: 145%;
-  /* Vertical streak melt: soft band × thin columns */
+  height: 175%;
   -webkit-mask-image:
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 40%,
-      #000 54%,
-      #000 72%,
+      transparent 36%,
+      #000 48%,
+      #000 68%,
       transparent 100%
     ),
     repeating-linear-gradient(
       90deg,
-      #000 0 1.6px,
-      transparent 1.6px 4.8px
+      #000 0 1.2px,
+      transparent 1.2px 3.6px
     );
   mask-image:
     linear-gradient(
       to bottom,
       transparent 0%,
-      transparent 40%,
-      #000 54%,
-      #000 72%,
+      transparent 36%,
+      #000 48%,
+      #000 68%,
       transparent 100%
     ),
     repeating-linear-gradient(
       90deg,
-      #000 0 1.6px,
-      transparent 1.6px 4.8px
+      #000 0 1.2px,
+      transparent 1.2px 3.6px
     );
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
@@ -474,45 +478,52 @@ body {
   mask-size: 100% 100%, 100% 100%;
   -webkit-mask-repeat: no-repeat, no-repeat;
   mask-repeat: no-repeat, no-repeat;
-  filter: blur(0.25px);
+  filter: blur(0.15px);
 }
 .departments-portal .portal-dissolve__spray {
   position: absolute;
-  left: -4%;
-  right: -4%;
-  top: 48%;
-  height: 70%;
+  left: -8%;
+  right: -8%;
+  top: 40%;
+  height: 90%;
   pointer-events: none;
   opacity: 0;
   background-image:
     radial-gradient(
       circle,
-      color-mix(in srgb, var(--cyan) 85%, white) 0 0.7px,
-      transparent 1px
+      color-mix(in srgb, var(--cyan) 90%, white) 0 0.85px,
+      transparent 1.15px
     ),
     radial-gradient(
       circle,
-      color-mix(in srgb, var(--cyan) 55%, transparent) 0 0.45px,
-      transparent 0.8px
+      color-mix(in srgb, var(--cyan) 65%, transparent) 0 0.55px,
+      transparent 0.9px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--cyan) 40%, transparent) 0 0.35px,
+      transparent 0.7px
     );
   background-size:
-    5px 7px,
-    7px 9px;
+    4px 6px,
+    6px 8px,
+    8px 11px;
   background-position:
     0 0,
-    2px 3px;
+    2px 3px,
+    1px 5px;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 25%,
-    #000 55%,
+    #000 18%,
+    #000 60%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 25%,
-    #000 55%,
+    #000 18%,
+    #000 60%,
     transparent 100%
   );
 }
@@ -601,17 +612,29 @@ body {
   }
 }
 
-/* Mobile: keep portal copy fully readable; don’t clip titles */
+/* Mobile: readable titles + sticky scrub stage */
 @media (max-width: 767px) {
   .departments-portal .portal-title-dissolve,
   .departments-portal .portal-title-halftone-wrap {
     max-width: 100% !important;
     overflow: visible;
   }
+  .departments-portal .portal-dissolve-stack,
   .departments-portal .portal-dissolve {
     width: 100%;
   }
   .departments-portal [data-side] {
     overflow: visible;
+  }
+  /* While scrubbing, dim the inactive door harder so the active dept reads clearly */
+  .departments-portal[data-scrub="true"]:has([data-side="biodegradable"][data-active="true"])
+    [data-side="industrial-membranes"] {
+    opacity: 0.28;
+  }
+  .departments-portal[data-scrub="true"]:has(
+      [data-side="industrial-membranes"][data-active="true"]
+    )
+    [data-side="biodegradable"] {
+    opacity: 0.28;
   }
 }
