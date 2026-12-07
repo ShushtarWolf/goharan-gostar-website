@@ -392,17 +392,24 @@ body {
 }
 
 /*
- * Bio: canvas bitmap dissolve (see DissolveCanvasTitle).
- * Idle face is plain opaque text — no CSS masks on live glyphs.
+ * Bio title motion — adapted from dissolution.css
+ * (particles / shimmer / pulse). Whole joined Persian lines only.
  */
+.departments-portal {
+  --ease-dissolve: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-slow: 850ms;
+}
 .departments-portal .portal-dissolve-stack {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: inherit;
-  gap: 0.1em;
+  gap: 0.08em;
   width: max-content;
   min-width: max-content;
   max-width: none;
+  isolation: isolate;
+  overflow: visible;
 }
 .departments-portal .portal-title-dissolve {
   overflow: visible;
@@ -410,7 +417,6 @@ body {
   max-width: none !important;
 }
 .departments-portal .portal-dissolve {
-  --dissolve-drip: 0px;
   position: relative;
   display: inline-block;
   width: max-content;
@@ -418,11 +424,8 @@ body {
   max-width: none;
   color: var(--mist);
   white-space: nowrap;
-  /* Inline pad so RTL glyph overhangs (یر tail) are never cropped */
   padding-inline: 0.28em;
-  padding-bottom: var(--dissolve-drip);
   overflow: visible;
-  transition: padding-bottom 0.35s ease;
 }
 .departments-portal .portal-dissolve__face {
   position: relative;
@@ -430,21 +433,134 @@ body {
   display: block;
   color: inherit;
   white-space: nowrap;
+  transition:
+    color 420ms var(--ease-dissolve),
+    filter 420ms var(--ease-dissolve),
+    opacity 420ms var(--ease-dissolve);
 }
-.departments-portal .portal-dissolve__canvas {
+
+/* Particle field (dissolution.css .dissolve-particles) */
+.departments-portal .dissolve-particles::before,
+.departments-portal .dissolve-particles::after {
   position: absolute;
-  inset-inline-start: 0.28em;
-  top: 0;
-  z-index: 2;
-  display: block;
+  z-index: 0;
+  width: 14rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
   pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(circle, rgb(0 168 232 / 55%) 0 1px, transparent 2px),
+    radial-gradient(circle, rgb(168 229 232 / 45%) 0 2px, transparent 3px),
+    radial-gradient(circle, rgb(232 238 245 / 28%) 0 1px, transparent 2px);
+  background-size: 37px 41px, 59px 67px, 83px 71px;
+  mask-image: radial-gradient(circle, #000 0%, transparent 70%);
   opacity: 0;
+  transition: opacity 420ms var(--ease-dissolve);
+}
+.departments-portal .dissolve-particles::before {
+  inset-block-start: -3.5rem;
+  inset-inline-end: -4rem;
+}
+.departments-portal .dissolve-particles::after {
+  inset-block-end: -5rem;
+  inset-inline-start: -4rem;
+}
+.departments-portal .dissolve-particles.is-dissolving::before,
+.departments-portal .dissolve-particles.is-dissolving::after {
+  opacity: 0.7;
+  animation: dissolve-particle-drift 22s linear infinite;
+}
+.departments-portal .dissolve-particles.is-dissolving::after {
+  animation-direction: reverse;
+  animation-duration: 30s;
+}
+
+/* Shimmer sweep (dissolution.css .dissolve-shimmer) */
+.departments-portal .dissolve-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.departments-portal .dissolve-shimmer::after {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-start: -70%;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 42%),
+    transparent
+  );
+  content: "";
+  transform: skewX(-18deg);
+  animation: dissolve-shimmer 5.5s ease-in-out infinite;
 }
 
 .departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve,
 .departments-portal [data-side="biodegradable"]:hover .portal-dissolve,
 .departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve {
   color: var(--cyan);
+}
+.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve__face,
+.departments-portal [data-side="biodegradable"]:hover .portal-dissolve__face,
+.departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve__face {
+  filter: blur(0.2px);
+}
+
+/* Soft liquid pulse while dissolving (dissolution.css .dissolve-pulse) */
+.departments-portal .dissolve-pulse {
+  animation: dissolve-pulse 4.5s ease-in-out infinite;
+}
+
+/* One-shot entrance when a door activates */
+.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve-stack {
+  animation: dissolve-in-soft 1s var(--ease-dissolve) both;
+}
+
+@keyframes dissolve-in-soft {
+  from {
+    opacity: 0.55;
+    filter: blur(8px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+@keyframes dissolve-pulse {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+@keyframes dissolve-particle-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-24px, 18px, 0) rotate(18deg);
+  }
+}
+@keyframes dissolve-shimmer {
+  0%,
+  35% {
+    inset-inline-start: -70%;
+  }
+  70%,
+  100% {
+    inset-inline-start: 130%;
+  }
 }
 
 /* Industrial: halftone + light extrusion (title only) */
@@ -507,11 +623,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .departments-portal .portal-dissolve {
-    padding-bottom: 0;
+  .departments-portal .dissolve-particles::before,
+  .departments-portal .dissolve-particles::after,
+  .departments-portal .dissolve-shimmer::after,
+  .departments-portal .dissolve-pulse,
+  .departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve-stack {
+    animation: none !important;
   }
-  .departments-portal .portal-dissolve__canvas {
-    display: none !important;
+  .departments-portal .dissolve-particles::before,
+  .departments-portal .dissolve-particles::after {
+    opacity: 0 !important;
   }
   .departments-portal .portal-halftone__depth,
   .departments-portal .portal-halftone__face {
@@ -521,7 +642,7 @@ body {
   }
 }
 
-/* Mobile: readable titles + sticky scrub stage */
+/* Mobile: both department titles + CTAs visible in one sticky viewport */
 @media (max-width: 767px) {
   .departments-portal .portal-title-dissolve,
   .departments-portal .portal-title-halftone-wrap {
@@ -537,16 +658,38 @@ body {
   }
   .departments-portal [data-side] {
     overflow: visible;
+    flex: 0 0 auto;
+    min-height: 0;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-block: 0.35rem 0.75rem;
   }
-  /* While scrubbing, dim the inactive door harder so the active dept reads clearly */
+  .departments-portal .portal-title-dissolve,
+  .departments-portal .portal-title-halftone-wrap {
+    font-size: 1.55rem !important;
+    line-height: 1.2 !important;
+  }
+  .departments-portal [data-slot="blurb"] {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .departments-portal [data-slot="cta"] {
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+  }
+  .departments-portal .dissolve-particles::before,
+  .departments-portal .dissolve-particles::after {
+    width: 9rem;
+  }
+  /* Keep both doors readable; only lightly dim the inactive one */
   .departments-portal[data-scrub="true"]:has([data-side="biodegradable"][data-active="true"])
     [data-side="industrial-membranes"] {
-    opacity: 0.28;
+    opacity: 0.55;
   }
   .departments-portal[data-scrub="true"]:has(
       [data-side="industrial-membranes"][data-active="true"]
     )
     [data-side="biodegradable"] {
-    opacity: 0.28;
+    opacity: 0.55;
   }
 }
