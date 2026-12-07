@@ -4,6 +4,7 @@ import TransitionLink from "@/components/motion/TransitionLink";
 import { asset } from "@/lib/asset";
 import type { Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -11,13 +12,12 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type SideId = "biodegradable" | "industrial-membranes";
 type TitleMotion = "dissolve" | "halftone";
@@ -39,21 +39,8 @@ const STEP_COUNT = 7;
 const STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
 const MORPH_DURATION = 2.6;
 const RETURN_DURATION = 1.1;
-const TEXT_IN = 1.05;
+const TEXT_IN = 1.15;
 const TEXT_OUT = 0.45;
-
-const DISSOLVE_IDLE = {
-  solid: "100%",
-  fade: "100%",
-  drip: 0,
-} as const;
-
-/** Keep letter bodies readable; melt only the bottom tips into filaments. */
-const DISSOLVE_ACTIVE = {
-  solid: "72%",
-  fade: "96%",
-  drip: 0.5,
-} as const;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
@@ -122,25 +109,20 @@ function clearLadder(
   }
 }
 
+/**
+ * MOMENTUM melt without masking the live face:
+ * - face stays fully opaque (Persian joining + یر never clipped by masks)
+ * - melt/dust live under the baseline as underlays only
+ */
 function DissolveLine({ text }: { text: string }) {
   return (
-    <span
-      data-dissolve="root"
-      className="portal-dissolve"
-      style={
-        {
-          ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
-          ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
-          ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
-        } as CSSProperties
-      }
-    >
-      <span className="portal-dissolve__drip" data-dissolve="drip" aria-hidden="true">
+    <span data-dissolve="root" className="portal-dissolve">
+      <span className="portal-dissolve__melt" data-dissolve="melt" aria-hidden="true">
         {text}
       </span>
       <span
-        className="portal-dissolve__spray"
-        data-dissolve="spray"
+        className="portal-dissolve__dust"
+        data-dissolve="dust"
         aria-hidden="true"
       />
       <span className="portal-dissolve__face" data-dissolve="face">
@@ -150,10 +132,7 @@ function DissolveLine({ text }: { text: string }) {
   );
 }
 
-/**
- * One dissolve unit per whitespace-separated line so محصولات melts too.
- * Each line is nowrap so زیست‌تخریب‌پذیر never orphans a letter.
- */
+/** One unit per line so محصولات and زیست‌تخریب‌پذیر both melt. */
 function DissolveTitle({ text }: { text: string }) {
   const lines = text.trim().split(/\s+/).filter(Boolean);
   return (
@@ -201,7 +180,6 @@ function SidePanel({
   onDeactivate: (side: SideId) => void;
 }) {
   const rootRef = useRef<HTMLAnchorElement | null>(null);
-  const textTween = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
   const textPrimed = useRef(false);
   const textAlign =
     align === "end"
@@ -228,122 +206,123 @@ function SidePanel({
     [onDeactivate, scrubMode, side.id],
   );
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root) return;
 
-    if (!textPrimed.current) {
-      textPrimed.current = true;
-      if (!active) return;
-    }
+      if (!textPrimed.current) {
+        textPrimed.current = true;
+        if (!active) return;
+      }
 
-    textTween.current?.kill();
-    textTween.current = null;
+      if (prefersReducedMotion()) return;
 
-    if (prefersReducedMotion()) return;
+      if (motion === "dissolve") {
+        const lines = root.querySelectorAll<HTMLElement>(
+          '[data-dissolve="root"]',
+        );
+        const meta = root.querySelectorAll<HTMLElement>(
+          '[data-slot="blurb"], [data-slot="cta"]',
+        );
+        if (!lines.length) return;
 
-    if (motion === "dissolve") {
-      const lines = root.querySelectorAll<HTMLElement>('[data-dissolve="root"]');
+        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+        if (active) {
+          gsap.set(meta, { opacity: 0.55, y: 8 });
+          lines.forEach((line, index) => {
+            const melt = line.querySelector<HTMLElement>(
+              '[data-dissolve="melt"]',
+            );
+            const dust = line.querySelector<HTMLElement>(
+              '[data-dissolve="dust"]',
+            );
+            const at = index * 0.07;
+            if (melt) {
+              gsap.set(melt, { opacity: 0, y: 0, scaleY: 1 });
+              tl.to(
+                melt,
+                {
+                  opacity: 0.9,
+                  y: 18,
+                  scaleY: 1.35,
+                  duration: TEXT_IN,
+                  transformOrigin: "50% 0%",
+                },
+                at,
+              );
+            }
+            if (dust) {
+              gsap.set(dust, { opacity: 0, y: 0 });
+              tl.to(
+                dust,
+                { opacity: 0.55, y: 22, duration: TEXT_IN * 0.95 },
+                at + 0.1,
+              );
+            }
+          });
+          tl.to(
+            meta,
+            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
+            0.18,
+          );
+        } else {
+          lines.forEach((line, index) => {
+            const melt = line.querySelector<HTMLElement>(
+              '[data-dissolve="melt"]',
+            );
+            const dust = line.querySelector<HTMLElement>(
+              '[data-dissolve="dust"]',
+            );
+            const at = index * 0.03;
+            if (melt) {
+              tl.to(
+                melt,
+                { opacity: 0, y: 0, scaleY: 1, duration: TEXT_OUT },
+                at,
+              );
+            }
+            if (dust) {
+              tl.to(dust, { opacity: 0, y: 0, duration: TEXT_OUT }, at);
+            }
+          });
+          tl.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT }, 0);
+        }
+        return;
+      }
+
+      const face = root.querySelector<HTMLElement>(".portal-halftone__face");
+      const depth = root.querySelector<HTMLElement>(".portal-halftone__depth");
       const meta = root.querySelectorAll<HTMLElement>(
         '[data-slot="blurb"], [data-slot="cta"]',
       );
-      if (!lines.length) return;
+      if (!face || !depth) return;
 
-      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
       if (active) {
-        gsap.set(meta, { opacity: 0.55, y: 6 });
-        lines.forEach((line, index) => {
-          const drip = line.querySelector<HTMLElement>('[data-dissolve="drip"]');
-          const spray = line.querySelector<HTMLElement>(
-            '[data-dissolve="spray"]',
+        gsap.set(depth, { x: 0, y: 0, opacity: 0.28 });
+        gsap.set(face, { x: 0, y: 0 });
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .to(depth, { x: 4, y: 5, opacity: 0.7, duration: TEXT_IN * 0.85 }, 0)
+          .to(face, { x: -1, y: -1, duration: TEXT_IN * 0.85 }, 0)
+          .fromTo(
+            meta,
+            { opacity: 0.7, y: 4 },
+            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
+            0.12,
           );
-          gsap.set(line, {
-            ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
-            ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
-            ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
-          });
-          if (drip) gsap.set(drip, { y: 0 });
-          if (spray) gsap.set(spray, { opacity: 0, y: 0 });
-          const at = index * 0.05;
-          tl.to(
-            line,
-            {
-              ["--dissolve-solid"]: DISSOLVE_ACTIVE.solid,
-              ["--dissolve-fade"]: DISSOLVE_ACTIVE.fade,
-              ["--dissolve-drip"]: DISSOLVE_ACTIVE.drip,
-              duration: TEXT_IN,
-            },
-            at,
-          );
-          if (drip) tl.to(drip, { y: 8, duration: TEXT_IN }, at);
-          if (spray) {
-            tl.to(
-              spray,
-              { opacity: 0.28, y: 10, duration: TEXT_IN * 0.95 },
-              at + 0.08,
-            );
-          }
-        });
-        tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.15);
       } else {
-        lines.forEach((line, index) => {
-          const drip = line.querySelector<HTMLElement>('[data-dissolve="drip"]');
-          const spray = line.querySelector<HTMLElement>(
-            '[data-dissolve="spray"]',
-          );
-          const at = index * 0.03;
-          tl.to(
-            line,
-            {
-              ["--dissolve-solid"]: DISSOLVE_IDLE.solid,
-              ["--dissolve-fade"]: DISSOLVE_IDLE.fade,
-              ["--dissolve-drip"]: DISSOLVE_IDLE.drip,
-              duration: TEXT_OUT,
-            },
-            at,
-          );
-          if (drip) tl.to(drip, { y: 0, duration: TEXT_OUT }, at);
-          if (spray) tl.to(spray, { opacity: 0, y: 0, duration: TEXT_OUT }, at);
-        });
-        tl.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT }, 0);
+        gsap
+          .timeline({ defaults: { ease: "power2.inOut" } })
+          .to(depth, { x: 0, y: 0, opacity: 0.22, duration: TEXT_OUT }, 0)
+          .to(face, { x: 0, y: 0, duration: TEXT_OUT }, 0);
       }
-      textTween.current = tl;
-      return () => {
-        textTween.current?.kill();
-      };
-    }
-
-    const face = root.querySelector<HTMLElement>(".portal-halftone__face");
-    const depth = root.querySelector<HTMLElement>(".portal-halftone__depth");
-    const meta = root.querySelectorAll<HTMLElement>(
-      '[data-slot="blurb"], [data-slot="cta"]',
-    );
-    if (!face || !depth) return;
-
-    if (active) {
-      gsap.set(depth, { x: 0, y: 0, opacity: 0.28 });
-      gsap.set(face, { x: 0, y: 0 });
-      textTween.current = gsap
-        .timeline({ defaults: { ease: "power3.out" } })
-        .to(depth, { x: 4, y: 5, opacity: 0.7, duration: TEXT_IN * 0.85 }, 0)
-        .to(face, { x: -1, y: -1, duration: TEXT_IN * 0.85 }, 0)
-        .fromTo(
-          meta,
-          { opacity: 0.7, y: 4 },
-          { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
-          0.12,
-        );
-    } else {
-      textTween.current = gsap
-        .timeline({ defaults: { ease: "power2.inOut" } })
-        .to(depth, { x: 0, y: 0, opacity: 0.22, duration: TEXT_OUT }, 0)
-        .to(face, { x: 0, y: 0, duration: TEXT_OUT }, 0);
-    }
-
-    return () => {
-      textTween.current?.kill();
-    };
-  }, [active, motion]);
+    },
+    {
+      dependencies: [active, motion],
+      scope: rootRef,
+    },
+  );
 
   let titleNode: ReactNode;
   if (motion === "dissolve") {
@@ -366,13 +345,13 @@ function SidePanel({
       onPointerLeave={handleLeave}
       onFocus={handleEnter}
       onBlur={handleLeave}
-      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
+      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 overflow-visible pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
     >
       <span
-        className={`w-full max-w-full font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
+        className={`font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
           motion === "dissolve"
-            ? "portal-title-dissolve md:max-w-[18ch] lg:max-w-[17ch]"
-            : "portal-title-halftone-wrap md:max-w-[13ch] lg:max-w-[12ch]"
+            ? "portal-title-dissolve w-max max-w-none"
+            : "portal-title-halftone-wrap w-full max-w-full md:max-w-[13ch] lg:max-w-[12ch]"
         }`}
       >
         {titleNode}
@@ -656,7 +635,7 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite max-md:min-h-[240svh]"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-visible bg-graphite max-md:min-h-[240svh] max-md:overflow-x-clip"
       aria-label={pageTitle}
       data-scrub={scrubMode ? "true" : "false"}
     >
@@ -713,7 +692,7 @@ export default function DepartmentsPortal({
               aria-hidden
             />
 
-            <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[28%] md:flex-none lg:max-w-[26%]">
+            <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[36%] md:flex-none lg:max-w-[34%] xl:max-w-[32%]">
               <SidePanel
                 side={right}
                 locale={locale}
