@@ -568,7 +568,7 @@ export default function DepartmentsPortal({
                   : ""
               }
               aria-hidden={!isDefault}
-              className="absolute inset-0 h-full w-full object-contain object-center md:object-cover md:object-[center_45%]"
+              className="absolute inset-0 h-full w-full object-cover object-[center_42%] max-md:object-[center_38%]"
               style={{ opacity: isDefault ? 1 : 0 }}
             />
           ))}
