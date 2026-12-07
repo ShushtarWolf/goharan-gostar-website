@@ -66,16 +66,6 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function segmentGraphemes(text: string): string[] {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const segmenter = new Intl.Segmenter(undefined, {
-      granularity: "grapheme",
-    });
-    return Array.from(segmenter.segment(text), (part) => part.segment);
-  }
-  return Array.from(text);
-}
-
 /**
  * Soft adjacent-frame blend: progress 0 = idle, 1 = final product.
  * Neighboring frames overlap so the morph reads continuous.
@@ -116,20 +106,26 @@ function clearLadder(
   }
 }
 
+/**
+ * Keep the full Persian string intact (no per-glyph spans — those break joining).
+ * Dissolve is layered ghosts + face, animated as one connected title.
+ */
 function DissolveTitle({ text }: { text: string }) {
-  const chars = segmentGraphemes(text);
   return (
-    <span data-slot="title" data-text="dissolve" aria-label={text}>
-      {chars.map((char, index) => (
-        <span
-          key={`${index}-${char}`}
-          data-char
-          className="portal-dissolve-char inline-block"
-          aria-hidden="true"
-        >
-          {char === " " ? "\u00A0" : char}
-        </span>
-      ))}
+    <span data-slot="title" data-text="dissolve" className="portal-dissolve">
+      <span className="portal-dissolve__ghost" data-dissolve="ghost-a" aria-hidden="true">
+        {text}
+      </span>
+      <span
+        className="portal-dissolve__ghost portal-dissolve__ghost--b"
+        data-dissolve="ghost-b"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+      <span className="portal-dissolve__face" data-dissolve="face">
+        {text}
+      </span>
     </span>
   );
 }
@@ -202,28 +198,75 @@ function SidePanel({
     if (prefersReducedMotion()) return;
 
     if (motion === "dissolve") {
-      const chars = root.querySelectorAll<HTMLElement>("[data-char]");
+      const face = root.querySelector<HTMLElement>('[data-dissolve="face"]');
+      const ghostA = root.querySelector<HTMLElement>(
+        '[data-dissolve="ghost-a"]',
+      );
+      const ghostB = root.querySelector<HTMLElement>(
+        '[data-dissolve="ghost-b"]',
+      );
       const meta = root.querySelectorAll<HTMLElement>(
         '[data-slot="blurb"], [data-slot="cta"]',
       );
+      if (!face || !ghostA || !ghostB) return;
+
       if (active) {
-        gsap.set(chars, {
+        gsap.set(face, {
           opacity: 0,
-          filter: "blur(10px)",
-          y: 10,
-          scale: 0.96,
+          filter: "blur(18px) brightness(1.4)",
+          scale: 1.06,
         });
-        gsap.set(meta, { opacity: 0, filter: "blur(6px)", y: 6 });
+        gsap.set(ghostA, {
+          opacity: 0.55,
+          filter: "blur(14px)",
+          x: -18,
+          y: -10,
+          scale: 1.12,
+        });
+        gsap.set(ghostB, {
+          opacity: 0.4,
+          filter: "blur(20px)",
+          x: 16,
+          y: 12,
+          scale: 1.18,
+        });
+        gsap.set(meta, { opacity: 0, filter: "blur(8px)", y: 8 });
         textTween.current = gsap
           .timeline({ defaults: { ease: "power2.out" } })
-          .to(chars, {
-            opacity: 1,
-            filter: "blur(0px)",
-            y: 0,
-            scale: 1,
-            duration: TEXT_IN,
-            stagger: { each: 0.018, from: "start" },
-          })
+          .to(
+            ghostA,
+            {
+              opacity: 0,
+              filter: "blur(28px)",
+              x: -36,
+              y: -22,
+              scale: 1.28,
+              duration: TEXT_IN * 1.15,
+            },
+            0,
+          )
+          .to(
+            ghostB,
+            {
+              opacity: 0,
+              filter: "blur(32px)",
+              x: 34,
+              y: 26,
+              scale: 1.32,
+              duration: TEXT_IN * 1.15,
+            },
+            0.05,
+          )
+          .to(
+            face,
+            {
+              opacity: 1,
+              filter: "blur(0px) brightness(1)",
+              scale: 1,
+              duration: TEXT_IN,
+            },
+            0.12,
+          )
           .to(
             meta,
             {
@@ -233,21 +276,48 @@ function SidePanel({
               duration: 0.55,
               stagger: 0.08,
             },
-            "-=0.55",
+            "-=0.45",
           );
       } else {
-        // Return to a clean readable idle — no leftover blur/offset
-        textTween.current = gsap.to([chars, meta], {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          scale: 1,
-          duration: TEXT_OUT,
-          ease: "power2.out",
-          onComplete: () => {
-            gsap.set([chars, meta], { clearProps: "filter,transform,opacity" });
-          },
-        });
+        textTween.current = gsap
+          .timeline({ defaults: { ease: "power2.inOut" } })
+          .to(
+            [ghostA, ghostB],
+            {
+              opacity: 0,
+              filter: "blur(0px)",
+              x: 0,
+              y: 0,
+              scale: 1,
+              duration: TEXT_OUT,
+            },
+            0,
+          )
+          .to(
+            face,
+            {
+              opacity: 1,
+              filter: "blur(0px) brightness(1)",
+              scale: 1,
+              duration: TEXT_OUT,
+            },
+            0,
+          )
+          .to(
+            meta,
+            {
+              opacity: 1,
+              filter: "blur(0px)",
+              y: 0,
+              duration: TEXT_OUT,
+            },
+            0,
+          )
+          .add(() => {
+            gsap.set([face, ghostA, ghostB, meta], {
+              clearProps: "filter,transform,opacity",
+            });
+          });
       }
       return () => {
         textTween.current?.kill();
