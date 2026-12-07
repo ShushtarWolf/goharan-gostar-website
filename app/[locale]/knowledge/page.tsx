@@ -1,6 +1,7 @@
 import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { typo } from "@/components/layout/typography";
+import { articlesFor as siteArticlesFor } from "@/content/articles";
 import { articlesFor, newsFor } from "@/content/editorial";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
@@ -32,6 +33,7 @@ export default async function KnowledgePage({
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
   const articles = articlesFor(locale);
+  const editorialArticles = siteArticlesFor(locale);
   const news = newsFor(locale);
 
   return (
@@ -54,10 +56,20 @@ export default async function KnowledgePage({
         <h2 className={`mb-3 ${typo.subsectionTitle}`}>
           {locale === "fa" ? "مقالات" : "Articles"}
         </h2>
-        {articles.length === 0 ? (
+        {articles.length === 0 && editorialArticles.length === 0 ? (
           <p>{t(ARTICLES_EMPTY, locale)}</p>
         ) : (
           <ul className="space-y-4">
+            {editorialArticles.map((article) => (
+              <li key={article.slug} className="border-t border-white/10 pt-4">
+                <TransitionLink
+                  href={href(locale, `articles/${article.slug}`)}
+                  className="text-lg text-mist transition hover:text-cyan"
+                >
+                  {article.listTitle}
+                </TransitionLink>
+              </li>
+            ))}
             {articles.map((article) => (
               <li key={article.slug} className="border-t border-white/10 pt-4">
                 <TransitionLink
@@ -70,6 +82,16 @@ export default async function KnowledgePage({
             ))}
           </ul>
         )}
+        {editorialArticles.length > 0 ? (
+          <p className="mt-4">
+            <TransitionLink
+              href={href(locale, "articles")}
+              className="text-sm text-cyan transition hover:text-mist"
+            >
+              {locale === "fa" ? "همهٔ مقالات →" : "All articles →"}
+            </TransitionLink>
+          </p>
+        ) : null}
       </section>
       <section id="news" className="pt-6">
         <h2 className={`mb-3 ${typo.subsectionTitle}`}>{t(ui.footerNav.news, locale)}</h2>
