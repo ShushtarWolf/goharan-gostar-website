@@ -391,17 +391,35 @@ body {
   will-change: opacity;
 }
 
-/* Bio: dissolve title — char spans stay layout-stable for Persian */
-.departments-portal [data-text="dissolve"] {
+/* Bio: layered dissolve — keep full connected Persian string (no glyph splits) */
+.departments-portal .portal-dissolve {
+  position: relative;
+  display: inline-block;
   color: var(--mist);
 }
-.departments-portal [data-side="biodegradable"][data-active="true"] [data-text="dissolve"],
-.departments-portal [data-side="biodegradable"]:hover [data-text="dissolve"],
-.departments-portal [data-side="biodegradable"]:focus-visible [data-text="dissolve"] {
-  color: var(--cyan);
-}
-.departments-portal .portal-dissolve-char {
+.departments-portal .portal-dissolve__face {
+  position: relative;
+  display: block;
+  color: inherit;
   will-change: transform, opacity, filter;
+}
+.departments-portal .portal-dissolve__ghost {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: color-mix(in srgb, var(--cyan) 75%, white);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity, filter;
+}
+.departments-portal .portal-dissolve__ghost--b {
+  color: color-mix(in srgb, var(--mist) 40%, var(--cyan));
+}
+.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve,
+.departments-portal [data-side="biodegradable"]:hover .portal-dissolve,
+.departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve {
+  color: var(--cyan);
 }
 
 /* Industrial: halftone + light extrusion (title only) */
@@ -464,11 +482,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .departments-portal .portal-dissolve-char,
+  .departments-portal .portal-dissolve__face,
+  .departments-portal .portal-dissolve__ghost,
   .departments-portal .portal-halftone__depth,
   .departments-portal .portal-halftone__face {
     transition: none !important;
     filter: none !important;
     transform: none !important;
+  }
+  .departments-portal .portal-dissolve__ghost {
+    display: none;
   }
 }
