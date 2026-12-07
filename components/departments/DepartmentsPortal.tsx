@@ -10,6 +10,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
@@ -107,22 +108,29 @@ function clearLadder(
 }
 
 /**
- * Keep the full Persian string intact (no per-glyph spans — those break joining).
- * Dissolve is layered ghosts + face, animated as one connected title.
+ * MOMENTUM-style vertical melt dissolve.
+ * Full Persian string stays intact (no per-glyph splits — those break joining).
+ * CSS vars --dissolve-solid / --dissolve-fade / --dissolve-drip drive the look.
  */
 function DissolveTitle({ text }: { text: string }) {
   return (
-    <span data-slot="title" data-text="dissolve" className="portal-dissolve">
-      <span className="portal-dissolve__ghost" data-dissolve="ghost-a" aria-hidden="true">
+    <span
+      data-slot="title"
+      data-text="dissolve"
+      data-dissolve="root"
+      className="portal-dissolve"
+      style={
+        {
+          ["--dissolve-solid"]: "100%",
+          ["--dissolve-fade"]: "100%",
+          ["--dissolve-drip"]: 0,
+        } as CSSProperties
+      }
+    >
+      <span className="portal-dissolve__drip" data-dissolve="drip" aria-hidden="true">
         {text}
       </span>
-      <span
-        className="portal-dissolve__ghost portal-dissolve__ghost--b"
-        data-dissolve="ghost-b"
-        aria-hidden="true"
-      >
-        {text}
-      </span>
+      <span className="portal-dissolve__spray" data-dissolve="spray" aria-hidden="true" />
       <span className="portal-dissolve__face" data-dissolve="face">
         {text}
       </span>
@@ -161,12 +169,15 @@ function SidePanel({
   const rootRef = useRef<HTMLAnchorElement | null>(null);
   const textTween = useRef<gsap.core.Tween | gsap.core.Timeline | null>(null);
   const textPrimed = useRef(false);
+  // Mobile: full-width readable stack. Desktop: pin copy to far edges.
   const textAlign =
-    align === "end" ? "text-end items-end" : "text-start items-start";
+    align === "end"
+      ? "text-start items-stretch md:text-end md:items-end"
+      : "text-start items-stretch md:text-start md:items-start";
   const edgePad =
     align === "end"
-      ? "pl-3 pr-4 md:pl-4 md:pr-6 lg:pr-8 xl:pr-10"
-      : "pr-3 pl-4 md:pr-4 md:pl-6 lg:pl-8 xl:pl-10";
+      ? "px-5 md:pl-4 md:pr-6 lg:pr-8 xl:pr-10"
+      : "px-5 md:pr-4 md:pl-6 lg:pl-8 xl:pl-10";
   const enter = locale === "fa" ? "ورود به دپارتمان" : "Enter department";
 
   const handleEnter = useCallback(() => {
@@ -198,126 +209,58 @@ function SidePanel({
     if (prefersReducedMotion()) return;
 
     if (motion === "dissolve") {
-      const face = root.querySelector<HTMLElement>('[data-dissolve="face"]');
-      const ghostA = root.querySelector<HTMLElement>(
-        '[data-dissolve="ghost-a"]',
+      const dissolveRoot = root.querySelector<HTMLElement>(
+        '[data-dissolve="root"]',
       );
-      const ghostB = root.querySelector<HTMLElement>(
-        '[data-dissolve="ghost-b"]',
-      );
+      const drip = root.querySelector<HTMLElement>('[data-dissolve="drip"]');
+      const spray = root.querySelector<HTMLElement>('[data-dissolve="spray"]');
       const meta = root.querySelectorAll<HTMLElement>(
         '[data-slot="blurb"], [data-slot="cta"]',
       );
-      if (!face || !ghostA || !ghostB) return;
+      if (!dissolveRoot) return;
 
       if (active) {
-        gsap.set(face, {
-          opacity: 0,
-          filter: "blur(18px) brightness(1.4)",
-          scale: 1.06,
+        gsap.set(dissolveRoot, {
+          ["--dissolve-solid"]: "100%",
+          ["--dissolve-fade"]: "100%",
+          ["--dissolve-drip"]: 0,
         });
-        gsap.set(ghostA, {
-          opacity: 0.55,
-          filter: "blur(14px)",
-          x: -18,
-          y: -10,
-          scale: 1.12,
-        });
-        gsap.set(ghostB, {
-          opacity: 0.4,
-          filter: "blur(20px)",
-          x: 16,
-          y: 12,
-          scale: 1.18,
-        });
-        gsap.set(meta, { opacity: 0, filter: "blur(8px)", y: 8 });
-        textTween.current = gsap
-          .timeline({ defaults: { ease: "power2.out" } })
-          .to(
-            ghostA,
-            {
-              opacity: 0,
-              filter: "blur(28px)",
-              x: -36,
-              y: -22,
-              scale: 1.28,
-              duration: TEXT_IN * 1.15,
-            },
-            0,
-          )
-          .to(
-            ghostB,
-            {
-              opacity: 0,
-              filter: "blur(32px)",
-              x: 34,
-              y: 26,
-              scale: 1.32,
-              duration: TEXT_IN * 1.15,
-            },
-            0.05,
-          )
-          .to(
-            face,
-            {
-              opacity: 1,
-              filter: "blur(0px) brightness(1)",
-              scale: 1,
-              duration: TEXT_IN,
-            },
-            0.12,
-          )
-          .to(
-            meta,
-            {
-              opacity: 1,
-              filter: "blur(0px)",
-              y: 0,
-              duration: 0.55,
-              stagger: 0.08,
-            },
-            "-=0.45",
-          );
+        gsap.set(meta, { opacity: 0.55, y: 6 });
+        if (drip) gsap.set(drip, { y: 0 });
+        if (spray) gsap.set(spray, { opacity: 0, y: 0 });
+        const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+        tl.to(
+          dissolveRoot,
+          {
+            ["--dissolve-solid"]: "46%",
+            ["--dissolve-fade"]: "78%",
+            ["--dissolve-drip"]: 0.95,
+            duration: TEXT_IN * 1.15,
+          },
+          0,
+        );
+        if (drip) tl.to(drip, { y: 10, duration: TEXT_IN * 1.15 }, 0);
+        if (spray) {
+          tl.to(spray, { opacity: 1, y: 18, duration: TEXT_IN * 1.1 }, 0.08);
+        }
+        tl.to(meta, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 }, 0.2);
+        textTween.current = tl;
       } else {
-        textTween.current = gsap
-          .timeline({ defaults: { ease: "power2.inOut" } })
-          .to(
-            [ghostA, ghostB],
-            {
-              opacity: 0,
-              filter: "blur(0px)",
-              x: 0,
-              y: 0,
-              scale: 1,
-              duration: TEXT_OUT,
-            },
-            0,
-          )
-          .to(
-            face,
-            {
-              opacity: 1,
-              filter: "blur(0px) brightness(1)",
-              scale: 1,
-              duration: TEXT_OUT,
-            },
-            0,
-          )
-          .to(
-            meta,
-            {
-              opacity: 1,
-              filter: "blur(0px)",
-              y: 0,
-              duration: TEXT_OUT,
-            },
-            0,
-          )
-          .add(() => {
-            gsap.set([face, ghostA, ghostB, meta], {
-              clearProps: "filter,transform,opacity",
-            });
-          });
+        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+        tl.to(
+          dissolveRoot,
+          {
+            ["--dissolve-solid"]: "100%",
+            ["--dissolve-fade"]: "100%",
+            ["--dissolve-drip"]: 0,
+            duration: TEXT_OUT,
+          },
+          0,
+        );
+        if (drip) tl.to(drip, { y: 0, duration: TEXT_OUT }, 0);
+        if (spray) tl.to(spray, { opacity: 0, y: 0, duration: TEXT_OUT }, 0);
+        tl.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT }, 0);
+        textTween.current = tl;
       }
       return () => {
         textTween.current?.kill();
@@ -381,7 +324,7 @@ function SidePanel({
       className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
     >
       <span
-        className={`max-w-[11ch] font-display text-3xl font-semibold leading-[1.12] text-mist md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
+        className={`w-full max-w-full font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:max-w-[13ch] md:text-4xl lg:max-w-[12ch] lg:text-5xl xl:text-[3.25rem] ${
           motion === "dissolve"
             ? "portal-title-dissolve"
             : "portal-title-halftone-wrap"
@@ -391,7 +334,7 @@ function SidePanel({
       </span>
       <span
         data-slot="blurb"
-        className="max-w-[22ch] text-sm leading-relaxed text-mist/70 transition duration-500 md:text-base"
+        className="w-full max-w-full text-sm leading-relaxed text-mist/70 transition duration-500 md:max-w-[22ch] md:text-base"
       >
         {side.blurb}
       </span>
@@ -580,10 +523,10 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-hidden bg-graphite"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-clip bg-graphite"
       aria-label={pageTitle}
     >
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {POD_FRAMES.map(({ id, src, isDefault }) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
