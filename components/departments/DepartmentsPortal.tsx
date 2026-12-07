@@ -1,6 +1,6 @@
 "use client";
 
-import DissolveCanvasTitle from "@/components/departments/DissolveCanvasTitle";
+import DissolveTitle from "@/components/departments/DissolveTitle";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { asset } from "@/lib/asset";
 import type { Locale } from "@/lib/i18n";
@@ -180,7 +180,7 @@ function SidePanel({
       if (prefersReducedMotion()) return;
 
       if (motion === "dissolve") {
-        // Title melt is owned by DissolveCanvasTitle (bitmap dissolve).
+        // Title motion is CSS (dissolution.css particles/shimmer/pulse).
         const meta = root.querySelectorAll<HTMLElement>(
           '[data-slot="blurb"], [data-slot="cta"]',
         );
@@ -189,7 +189,13 @@ function SidePanel({
           gsap.fromTo(
             meta,
             { opacity: 0.55, y: 8 },
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              stagger: 0.06,
+              ease: "power2.out",
+            },
           );
         } else {
           gsap.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT });
@@ -232,13 +238,7 @@ function SidePanel({
 
   let titleNode: ReactNode;
   if (motion === "dissolve") {
-    titleNode = (
-      <DissolveCanvasTitle
-        text={side.title}
-        active={active}
-        rtl={locale === "fa"}
-      />
-    );
+    titleNode = <DissolveTitle text={side.title} active={active} />;
   } else {
     titleNode = <HalftoneTitle text={side.title} />;
   }
@@ -257,7 +257,7 @@ function SidePanel({
       onPointerLeave={handleLeave}
       onFocus={handleEnter}
       onBlur={handleLeave}
-      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 overflow-visible pb-20 pt-8 transition duration-500 md:min-h-0 md:justify-center md:gap-4 md:pb-24 md:pt-0 ${edgePad} ${textAlign}`}
+      className={`group relative z-20 flex min-h-[22vh] w-full flex-1 flex-col justify-end gap-3 overflow-visible pb-20 pt-8 transition duration-500 md:min-h-0 md:flex-none md:justify-center md:gap-4 md:pb-24 md:pt-0 max-md:min-h-0 max-md:flex-none max-md:justify-center max-md:gap-1.5 max-md:pb-3 max-md:pt-2 ${edgePad} ${textAlign}`}
     >
       <span
         className={`font-display text-3xl font-semibold leading-[1.15] text-mist sm:text-[2rem] md:text-4xl lg:text-5xl xl:text-[3.25rem] ${
@@ -547,7 +547,7 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-visible bg-graphite max-md:min-h-[240svh] max-md:overflow-x-clip"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-visible bg-graphite max-md:min-h-[160svh] max-md:overflow-x-clip"
       aria-label={pageTitle}
       data-scrub={scrubMode ? "true" : "false"}
     >
@@ -576,17 +576,17 @@ export default function DepartmentsPortal({
 
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(0,168,232,0.12),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-graphite/70 via-transparent to-graphite/90" />
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[38%]" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-graphite/92 via-graphite/50 to-transparent md:w-[38%] max-md:w-full max-md:bg-gradient-to-b max-md:from-graphite/75 max-md:via-transparent max-md:to-graphite/80" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[52%] bg-gradient-to-l from-graphite/92 via-graphite/50 to-transparent md:w-[38%] max-md:hidden" />
 
         <div className="relative z-10 flex min-h-[100svh] w-full flex-col max-md:h-full max-md:min-h-0">
           <h1 className="sr-only">{pageTitle}</h1>
 
           <div
             dir="ltr"
-            className="relative flex w-full flex-1 flex-col pt-24 md:flex-row md:items-stretch md:pt-16 max-md:pt-20"
+            className="relative flex w-full flex-1 flex-col justify-between pt-24 md:flex-row md:items-stretch md:justify-start md:pt-16 max-md:pb-24 max-md:pt-16"
           >
-            <div className="order-3 flex w-full flex-1 md:order-1 md:max-w-[28%] md:flex-none lg:max-w-[26%] max-md:justify-end">
+            <div className="order-3 flex w-full flex-1 md:order-1 md:max-w-[28%] md:flex-none lg:max-w-[26%] max-md:flex-none max-md:justify-start">
               <SidePanel
                 side={left}
                 locale={locale}
@@ -600,11 +600,11 @@ export default function DepartmentsPortal({
             </div>
 
             <div
-              className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-1 max-md:min-h-[28vh]"
+              className="pointer-events-none order-2 min-h-[34vh] flex-[0.2] md:min-h-0 md:flex-1 max-md:min-h-[16vh] max-md:flex-1"
               aria-hidden
             />
 
-            <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[36%] md:flex-none lg:max-w-[34%] xl:max-w-[32%]">
+            <div className="order-1 flex w-full flex-1 md:order-3 md:max-w-[36%] md:flex-none lg:max-w-[34%] xl:max-w-[32%] max-md:flex-none">
               <SidePanel
                 side={right}
                 locale={locale}
