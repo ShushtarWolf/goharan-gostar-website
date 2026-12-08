@@ -1,17 +1,14 @@
 "use client";
 
 /**
- * Bio title motion from dissolution.css:
- * particles + shimmer + soft dissolve pulse — whole joined Persian string,
- * never per-grapheme spans, never canvas streak melt.
+ * Bio department title — plain joined Persian (all dissolve effects off).
  */
 
 export default function DissolveTitle({
   text,
-  active,
 }: {
   text: string;
-  active: boolean;
+  active?: boolean;
 }) {
   const lines = text.trim().split(/\s+/).filter(Boolean);
 
@@ -19,20 +16,12 @@ export default function DissolveTitle({
     <span
       data-slot="title"
       data-text="dissolve"
-      data-active={active ? "true" : "false"}
-      className={`portal-dissolve-stack dissolve-particles ${active ? "is-dissolving" : ""}`}
+      className="portal-dissolve-stack"
       aria-label={text}
     >
       {lines.map((line) => (
-        <span
-          key={line}
-          data-dissolve="root"
-          className={`portal-dissolve ${active ? "dissolve-shimmer" : ""}`}
-        >
-          <span
-            className={`portal-dissolve__face ${active ? "dissolve-pulse" : ""}`}
-            data-dissolve="face"
-          >
+        <span key={line} data-dissolve="root" className="portal-dissolve">
+          <span className="portal-dissolve__face" data-dissolve="face">
             {line}
           </span>
         </span>
