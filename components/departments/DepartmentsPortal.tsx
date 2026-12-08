@@ -37,8 +37,21 @@ type Props = {
 
 const STEP_COUNT = 7;
 const STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
-const MORPH_DURATION = 2.6;
-const RETURN_DURATION = 1.1;
+const MORPH_DURATION = 3.4;
+const RETURN_DURATION = 1.5;
+const MORPH_EASE = "sine.inOut";
+
+/** Smoothstep — slows the start/end of ladder progress. */
+function easeSmooth(t: number) {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+}
+
+/** Cosine ramp — softer adjacent-frame opacity than a hard triangle. */
+function softOpacity(linear: number) {
+  const x = Math.min(1, Math.max(0, linear));
+  return 0.5 - 0.5 * Math.cos(Math.PI * x);
+}
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
@@ -70,6 +83,7 @@ function prefersReducedMotion() {
 
 /**
  * Soft adjacent-frame blend: progress 0 = idle, 1 = final product.
+ * Progress is smoothstepped; per-frame weights use a cosine ramp.
  */
 function paintLadder(
   progress: number,
@@ -78,9 +92,10 @@ function paintLadder(
 ) {
   const n = steps.length;
   if (!n) return;
-  const pos = Math.min(1, Math.max(0, progress)) * n;
+  const pos = easeSmooth(progress) * n;
   if (idle) {
-    idle.style.opacity = pos <= 1 ? String(1 - pos) : "0";
+    idle.style.opacity =
+      pos <= 1 ? String(softOpacity(1 - pos)) : "0";
   }
   for (let i = 0; i < n; i++) {
     const img = steps[i];
@@ -88,9 +103,12 @@ function paintLadder(
     const center = i + 1;
     let opacity = 0;
     if (i === n - 1) {
-      opacity = pos >= center ? 1 : Math.max(0, pos - (center - 1));
+      opacity =
+        pos >= center ? 1 : softOpacity(Math.max(0, pos - (center - 1)));
     } else if (pos > center - 1 && pos < center + 1) {
-      opacity = pos <= center ? pos - (center - 1) : 1 - (pos - center);
+      const linear =
+        pos <= center ? pos - (center - 1) : 1 - (pos - center);
+      opacity = softOpacity(linear);
     }
     img.style.opacity = String(opacity);
   }
@@ -296,7 +314,7 @@ export default function DepartmentsPortal({
         bioTween.current = gsap.to(bioProgress.current, {
           value: progress ?? 1,
           duration: MORPH_DURATION,
-          ease: "power2.inOut",
+          ease: MORPH_EASE,
           overwrite: true,
           onUpdate: () => paintBio(bioProgress.current.value),
         });
@@ -312,7 +330,7 @@ export default function DepartmentsPortal({
         memTween.current = gsap.to(memProgress.current, {
           value: progress ?? 1,
           duration: MORPH_DURATION,
-          ease: "power2.inOut",
+          ease: MORPH_EASE,
           overwrite: true,
           onUpdate: () => paintMem(memProgress.current.value),
         });
@@ -338,7 +356,7 @@ export default function DepartmentsPortal({
         bioTween.current = gsap.to(bioProgress.current, {
           value: 0,
           duration: RETURN_DURATION,
-          ease: "power2.inOut",
+          ease: MORPH_EASE,
           onUpdate: () => paintBio(bioProgress.current.value),
           onComplete: () => {
             clearLadder(idleRef.current, bioRefs.current, true);
@@ -353,7 +371,7 @@ export default function DepartmentsPortal({
         memTween.current = gsap.to(memProgress.current, {
           value: 0,
           duration: RETURN_DURATION,
-          ease: "power2.inOut",
+          ease: MORPH_EASE,
           onUpdate: () => paintMem(memProgress.current.value),
           onComplete: () => {
             clearLadder(idleRef.current, memRefs.current, true);
@@ -393,8 +411,8 @@ export default function DepartmentsPortal({
 
       const applyScrub = (p: number) => {
         const api = scrubApi.current;
-        // 0–12%: idle
-        if (p < 0.12) {
+        // 0–10%: idle
+        if (p < 0.1) {
           if (activeSideRef.current) {
             const prev = activeSideRef.current;
             activeSideRef.current = null;
@@ -407,9 +425,9 @@ export default function DepartmentsPortal({
           }
           return;
         }
-        // 12–50%: biodegradable morph
-        if (p < 0.5) {
-          const bioP = Math.min(1, Math.max(0, (p - 0.12) / 0.34));
+        // 10–48%: biodegradable morph (wider band = slower ladder)
+        if (p < 0.48) {
+          const bioP = Math.min(1, Math.max(0, (p - 0.1) / 0.38));
           if (activeSideRef.current !== "biodegradable") {
             activeSideRef.current = "biodegradable";
             api.setActiveSide("biodegradable");
@@ -421,8 +439,21 @@ export default function DepartmentsPortal({
           api.paintBio(bioP);
           return;
         }
-        // 50–100%: industrial membranes morph
-        const memP = Math.min(1, Math.max(0, (p - 0.5) / 0.42));
+        // 48–55%: hold finished bio product (breathing room before switch)
+        if (p < 0.55) {
+          if (activeSideRef.current !== "biodegradable") {
+            activeSideRef.current = "biodegradable";
+            api.setActiveSide("biodegradable");
+            api.stopSide("industrial-membranes");
+            memProgress.current.value = 0;
+            clearLadder(null, memRefs.current, false);
+          }
+          bioProgress.current.value = 1;
+          api.paintBio(1);
+          return;
+        }
+        // 55–100%: industrial membranes morph (scrub lag softens the side switch)
+        const memP = Math.min(1, Math.max(0, (p - 0.55) / 0.45));
         if (activeSideRef.current !== "industrial-membranes") {
           activeSideRef.current = "industrial-membranes";
           api.setActiveSide("industrial-membranes");
@@ -438,7 +469,7 @@ export default function DepartmentsPortal({
         trigger: section,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.35,
+        scrub: 0.9,
         invalidateOnRefresh: true,
         onUpdate: (self) => applyScrub(self.progress),
         onRefresh: (self) => applyScrub(self.progress),
@@ -476,7 +507,7 @@ export default function DepartmentsPortal({
   return (
     <section
       ref={rootRef}
-      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-visible bg-graphite max-md:min-h-[160svh] max-md:overflow-x-clip"
+      className="departments-portal relative flex min-h-[100svh] flex-col overflow-x-visible bg-graphite max-md:min-h-[210svh] max-md:overflow-x-clip"
       aria-label={pageTitle}
       data-scrub={scrubMode ? "true" : "false"}
     >
