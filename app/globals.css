@@ -693,3 +693,55 @@ body {
     opacity: 0.55;
   }
 }
+
+/* Dissolution cinematic experience */
+.dissolution-experience {
+  --dissolve-abyss: #071b2b;
+  --dissolve-ocean: #0d2b40;
+  --dissolve-cyan: #39a9c9;
+  --dissolve-aqua: #78d2dc;
+  --dissolve-mist: #a8e5e8;
+  --dissolve-ice: #eaf5f5;
+}
+.dissolution-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dissolution-ambient::before,
+.dissolution-ambient::after {
+  position: absolute;
+  width: min(48vw, 28rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  filter: blur(64px);
+  opacity: 0.42;
+  animation: dissolution-drift 18s ease-in-out infinite alternate;
+}
+.dissolution-ambient::before {
+  inset-block-start: -10%;
+  inset-inline-start: -6%;
+  background: rgb(120 210 220 / 28%);
+}
+.dissolution-ambient::after {
+  inset-block-end: -14%;
+  inset-inline-end: -8%;
+  background: rgb(57 169 201 / 22%);
+  animation-delay: -7s;
+}
+@keyframes dissolution-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(0.94);
+  }
+  to {
+    transform: translate3d(7%, 6%, 0) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dissolution-ambient::before,
+  .dissolution-ambient::after {
+    animation: none !important;
+  }
+}
