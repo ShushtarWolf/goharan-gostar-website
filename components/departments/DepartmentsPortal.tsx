@@ -5,7 +5,6 @@ import TransitionLink from "@/components/motion/TransitionLink";
 import { asset } from "@/lib/asset";
 import type { Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -18,7 +17,7 @@ import {
   type ReactNode,
 } from "react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger);
 
 type SideId = "biodegradable" | "industrial-membranes";
 type TitleMotion = "dissolve" | "halftone";
@@ -40,8 +39,6 @@ const STEP_COUNT = 7;
 const STEPS = [1, 2, 3, 4, 5, 6, 7] as const;
 const MORPH_DURATION = 2.6;
 const RETURN_DURATION = 1.1;
-const TEXT_IN = 1.15;
-const TEXT_OUT = 0.45;
 
 /** Idle + dual 7-step ladders (catalog products, homepage cinematic style). */
 const POD_FRAMES = [
@@ -141,7 +138,6 @@ function SidePanel({
   onDeactivate: (side: SideId) => void;
 }) {
   const rootRef = useRef<HTMLAnchorElement | null>(null);
-  const textPrimed = useRef(false);
   const textAlign =
     align === "end"
       ? "text-start items-stretch md:text-end md:items-end"
@@ -167,78 +163,11 @@ function SidePanel({
     [onDeactivate, scrubMode, side.id],
   );
 
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return;
-
-      if (!textPrimed.current) {
-        textPrimed.current = true;
-        if (!active) return;
-      }
-
-      if (prefersReducedMotion()) return;
-
-      if (motion === "dissolve") {
-        // Title motion is CSS (dissolution.css particles/shimmer/pulse).
-        const meta = root.querySelectorAll<HTMLElement>(
-          '[data-slot="blurb"], [data-slot="cta"]',
-        );
-        if (!meta.length) return;
-        if (active) {
-          gsap.fromTo(
-            meta,
-            { opacity: 0.55, y: 8 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.5,
-              stagger: 0.06,
-              ease: "power2.out",
-            },
-          );
-        } else {
-          gsap.to(meta, { opacity: 1, y: 0, duration: TEXT_OUT });
-        }
-        return;
-      }
-
-      const face = root.querySelector<HTMLElement>(".portal-halftone__face");
-      const depth = root.querySelector<HTMLElement>(".portal-halftone__depth");
-      const meta = root.querySelectorAll<HTMLElement>(
-        '[data-slot="blurb"], [data-slot="cta"]',
-      );
-      if (!face || !depth) return;
-
-      if (active) {
-        gsap.set(depth, { x: 0, y: 0, opacity: 0.28 });
-        gsap.set(face, { x: 0, y: 0 });
-        gsap
-          .timeline({ defaults: { ease: "power3.out" } })
-          .to(depth, { x: 4, y: 5, opacity: 0.7, duration: TEXT_IN * 0.85 }, 0)
-          .to(face, { x: -1, y: -1, duration: TEXT_IN * 0.85 }, 0)
-          .fromTo(
-            meta,
-            { opacity: 0.7, y: 4 },
-            { opacity: 1, y: 0, duration: 0.5, stagger: 0.06 },
-            0.12,
-          );
-      } else {
-        gsap
-          .timeline({ defaults: { ease: "power2.inOut" } })
-          .to(depth, { x: 0, y: 0, opacity: 0.22, duration: TEXT_OUT }, 0)
-          .to(face, { x: 0, y: 0, duration: TEXT_OUT }, 0);
-      }
-    },
-    {
-      dependencies: [active, motion],
-      scope: rootRef,
-    },
-  );
+  // Title dissolve / halftone motion disabled — plain typography only.
 
   let titleNode: ReactNode;
   if (motion === "dissolve") {
-    titleNode = <DissolveTitle text={side.title} active={active} />;
+    titleNode = <DissolveTitle text={side.title} />;
   } else {
     titleNode = <HalftoneTitle text={side.title} />;
   }

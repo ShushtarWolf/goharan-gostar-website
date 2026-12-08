@@ -391,14 +391,7 @@ body {
   will-change: opacity;
 }
 
-/*
- * Bio title motion — adapted from dissolution.css
- * (particles / shimmer / pulse). Whole joined Persian lines only.
- */
-.departments-portal {
-  --ease-dissolve: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-slow: 850ms;
-}
+/* Department titles — plain typography (all dissolve / halftone effects off) */
 .departments-portal .portal-dissolve-stack {
   position: relative;
   display: flex;
@@ -408,7 +401,6 @@ body {
   width: max-content;
   min-width: max-content;
   max-width: none;
-  isolation: isolate;
   overflow: visible;
 }
 .departments-portal .portal-title-dissolve {
@@ -429,217 +421,23 @@ body {
 }
 .departments-portal .portal-dissolve__face {
   position: relative;
-  z-index: 1;
   display: block;
   color: inherit;
   white-space: nowrap;
-  transition:
-    color 420ms var(--ease-dissolve),
-    filter 420ms var(--ease-dissolve),
-    opacity 420ms var(--ease-dissolve);
 }
 
-/* Particle field (dissolution.css .dissolve-particles) */
-.departments-portal .dissolve-particles::before,
-.departments-portal .dissolve-particles::after {
-  position: absolute;
-  z-index: 0;
-  width: 14rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
-  content: "";
-  background:
-    radial-gradient(circle, rgb(0 168 232 / 55%) 0 1px, transparent 2px),
-    radial-gradient(circle, rgb(168 229 232 / 45%) 0 2px, transparent 3px),
-    radial-gradient(circle, rgb(232 238 245 / 28%) 0 1px, transparent 2px);
-  background-size: 37px 41px, 59px 67px, 83px 71px;
-  mask-image: radial-gradient(circle, #000 0%, transparent 70%);
-  opacity: 0;
-  transition: opacity 420ms var(--ease-dissolve);
-}
-.departments-portal .dissolve-particles::before {
-  inset-block-start: -3.5rem;
-  inset-inline-end: -4rem;
-}
-.departments-portal .dissolve-particles::after {
-  inset-block-end: -5rem;
-  inset-inline-start: -4rem;
-}
-.departments-portal .dissolve-particles.is-dissolving::before,
-.departments-portal .dissolve-particles.is-dissolving::after {
-  opacity: 0.7;
-  animation: dissolve-particle-drift 22s linear infinite;
-}
-.departments-portal .dissolve-particles.is-dissolving::after {
-  animation-direction: reverse;
-  animation-duration: 30s;
-}
-
-/* Shimmer sweep (dissolution.css .dissolve-shimmer) */
-.departments-portal .dissolve-shimmer {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.departments-portal .dissolve-shimmer::after {
-  position: absolute;
-  z-index: 2;
-  inset-block: 0;
-  inset-inline-start: -70%;
-  width: 45%;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 42%),
-    transparent
-  );
-  content: "";
-  transform: skewX(-18deg);
-  animation: dissolve-shimmer 5.5s ease-in-out infinite;
-}
-
-.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve,
-.departments-portal [data-side="biodegradable"]:hover .portal-dissolve,
-.departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve {
-  color: var(--cyan);
-}
-.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve__face,
-.departments-portal [data-side="biodegradable"]:hover .portal-dissolve__face,
-.departments-portal [data-side="biodegradable"]:focus-visible .portal-dissolve__face {
-  filter: blur(0.2px);
-}
-
-/* Soft liquid pulse while dissolving (dissolution.css .dissolve-pulse) */
-.departments-portal .dissolve-pulse {
-  animation: dissolve-pulse 4.5s ease-in-out infinite;
-}
-
-/* One-shot entrance when a door activates */
-.departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve-stack {
-  animation: dissolve-in-soft 1s var(--ease-dissolve) both;
-}
-
-@keyframes dissolve-in-soft {
-  from {
-    opacity: 0.55;
-    filter: blur(8px);
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-}
-@keyframes dissolve-pulse {
-  0%,
-  100% {
-    opacity: 0.86;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-}
-@keyframes dissolve-particle-drift {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(-24px, 18px, 0) rotate(18deg);
-  }
-}
-@keyframes dissolve-shimmer {
-  0%,
-  35% {
-    inset-inline-start: -70%;
-  }
-  70%,
-  100% {
-    inset-inline-start: 130%;
-  }
-}
-
-/* Industrial: halftone + light extrusion (title only) */
 .departments-portal .portal-halftone {
   position: relative;
   display: inline-block;
   color: var(--mist);
 }
-.departments-portal .portal-halftone__depth,
-.departments-portal .portal-halftone__face {
-  display: block;
-}
 .departments-portal .portal-halftone__depth {
-  position: absolute;
-  inset: 0;
-  color: color-mix(in srgb, var(--cyan) 55%, #062033);
-  opacity: 0.22;
-  transform: translate(0, 0);
-  pointer-events: none;
-  user-select: none;
+  display: none;
 }
 .departments-portal .portal-halftone__face {
   position: relative;
+  display: block;
   color: var(--mist);
-  background-image: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-}
-
-.departments-portal [data-side="industrial-membranes"][data-active="true"] .portal-halftone__face,
-.departments-portal [data-side="industrial-membranes"]:hover .portal-halftone__face,
-.departments-portal [data-side="industrial-membranes"]:focus-visible .portal-halftone__face {
-  color: transparent;
-  background-image:
-    radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--cyan) 92%, white) 0.85px,
-      transparent 1.05px
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--mist) 92%, var(--cyan)),
-      color-mix(in srgb, var(--cyan) 70%, var(--mist))
-    );
-  background-size:
-    3.5px 3.5px,
-    100% 100%;
-  background-position:
-    0 0,
-    0 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: contrast(1.05);
-}
-
-.departments-portal [data-side="industrial-membranes"][data-active="true"] .portal-halftone__depth,
-.departments-portal [data-side="industrial-membranes"]:hover .portal-halftone__depth,
-.departments-portal [data-side="industrial-membranes"]:focus-visible .portal-halftone__depth {
-  opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .departments-portal .dissolve-particles::before,
-  .departments-portal .dissolve-particles::after,
-  .departments-portal .dissolve-shimmer::after,
-  .departments-portal .dissolve-pulse,
-  .departments-portal [data-side="biodegradable"][data-active="true"] .portal-dissolve-stack {
-    animation: none !important;
-  }
-  .departments-portal .dissolve-particles::before,
-  .departments-portal .dissolve-particles::after {
-    opacity: 0 !important;
-  }
-  .departments-portal .portal-halftone__depth,
-  .departments-portal .portal-halftone__face {
-    transition: none !important;
-    filter: none !important;
-    transform: none !important;
-  }
 }
 
 /* Mobile: both department titles + CTAs visible in one sticky viewport */
@@ -677,10 +475,6 @@ body {
     font-size: 0.85rem;
     margin-top: 0.15rem;
   }
-  .departments-portal .dissolve-particles::before,
-  .departments-portal .dissolve-particles::after {
-    width: 9rem;
-  }
   /* Keep both doors readable; only lightly dim the inactive one */
   .departments-portal[data-scrub="true"]:has([data-side="biodegradable"][data-active="true"])
     [data-side="industrial-membranes"] {
@@ -694,54 +488,9 @@ body {
   }
 }
 
-/* Dissolution cinematic experience */
+/* Dissolution page — static (effects off) */
 .dissolution-experience {
   --dissolve-abyss: #071b2b;
   --dissolve-ocean: #0d2b40;
-  --dissolve-cyan: #39a9c9;
-  --dissolve-aqua: #78d2dc;
-  --dissolve-mist: #a8e5e8;
   --dissolve-ice: #eaf5f5;
-}
-.dissolution-ambient {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.dissolution-ambient::before,
-.dissolution-ambient::after {
-  position: absolute;
-  width: min(48vw, 28rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  content: "";
-  filter: blur(64px);
-  opacity: 0.42;
-  animation: dissolution-drift 18s ease-in-out infinite alternate;
-}
-.dissolution-ambient::before {
-  inset-block-start: -10%;
-  inset-inline-start: -6%;
-  background: rgb(120 210 220 / 28%);
-}
-.dissolution-ambient::after {
-  inset-block-end: -14%;
-  inset-inline-end: -8%;
-  background: rgb(57 169 201 / 22%);
-  animation-delay: -7s;
-}
-@keyframes dissolution-drift {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(0.94);
-  }
-  to {
-    transform: translate3d(7%, 6%, 0) scale(1.08);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dissolution-ambient::before,
-  .dissolution-ambient::after {
-    animation: none !important;
-  }
 }
