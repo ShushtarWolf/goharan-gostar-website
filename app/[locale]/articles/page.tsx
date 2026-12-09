@@ -1,3 +1,4 @@
+import ArticleTags from "@/components/content/ArticleTags";
 import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { typo } from "@/components/layout/typography";
@@ -31,7 +32,7 @@ export async function generateMetadata({
         : `Articles | ${ui.brand}`,
     description:
       locale === "fa"
-        ? "مقالات تخصصی گوهران گستر نادین درباره فیلم محلول در آب، PVA و فناوری‌های مرتبط."
+        ? "مقالات تخصصی گوهران گستر نادین درباره فیلتر متخلخل پلیمری، فیلم محلول در آب و فناوری‌های مرتبط."
         : "GXPORE technical articles.",
   };
 }
@@ -61,10 +62,10 @@ export default async function ArticlesIndexPage({
               className="border-t border-white/10 pt-6 first:border-t-0 first:pt-0"
               data-reveal
             >
-              <p className="text-sm text-mist/55">{article.categoryFa}</p>
+              <ArticleTags categoryFa={article.categoryFa} tagsFa={article.tagsFa} />
               <TransitionLink
                 href={href(locale, `articles/${article.slug}`)}
-                className={`mt-2 block ${typo.subsectionTitle} text-mist transition hover:text-cyan`}
+                className={`mt-3 block ${typo.subsectionTitle} text-mist transition hover:text-cyan`}
               >
                 {article.listTitle}
               </TransitionLink>

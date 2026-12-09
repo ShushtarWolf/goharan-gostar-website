@@ -1,4 +1,5 @@
 import ArticleBlocks from "@/components/content/ArticleBlocks";
+import ArticleTags from "@/components/content/ArticleTags";
 import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import ArticleJsonLd, {
   absoluteArticleUrl,
@@ -92,6 +93,7 @@ export default async function ArticleDetailPage({
         >
           {locale === "fa" ? "← بازگشت به مقالات" : "← Back to articles"}
         </TransitionLink>
+        <ArticleTags categoryFa={article.categoryFa} tagsFa={article.tagsFa} />
         <ArticleBlocks blocks={article.blocks} responsiveImages />
       </InnerMarkdownPage>
     </>
