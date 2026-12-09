@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/write-tr-redirects.mjs",
+    "build": "next build && node scripts/write-tr-redirects.mjs && node scripts/write-version.mjs",
     "start": "next start",
     "lint": "eslint",
     "catalog:build": "node scripts/build-catalog.mjs",
