@@ -4,9 +4,13 @@ import path from "node:path";
 import sharp from "sharp";
 
 const ROOT = path.join(import.meta.dirname, "..");
-const dir = path.join(ROOT, "public/articles/what-is-pva-water-soluble-film");
+const relDir = process.argv[2] ?? "public/articles/what-is-pva-water-soluble-film";
+const namePattern = process.argv[3] ?? "-article-";
+const dir = path.join(ROOT, relDir);
 const sizes = [480, 960, 1200];
-const files = fs.readdirSync(dir).filter((f) => /^pva-article-\d+\.png$/i.test(f));
+const files = fs
+  .readdirSync(dir)
+  .filter((f) => f.endsWith(".png") && f.includes(namePattern) && !f.startsWith("_"));
 const report = [];
 
 for (const f of files) {

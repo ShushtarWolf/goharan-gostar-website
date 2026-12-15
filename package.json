@@ -14,7 +14,9 @@
     "photos:qa-sheet": "node scripts/photos-qa-sheet.mjs",
     "photos:placeholder-agricultural": "node scripts/generate-agricultural-placeholder.mjs",
     "article:pva:extract": "python3 scripts/extract-pva-article.py",
-    "article:pva:images": "node scripts/optimize-article-images.mjs"
+    "article:pva:images": "node scripts/optimize-article-images.mjs",
+    "article:filter-shapes:extract": "python3 scripts/extract-article-docx.py --docx /cursor/stores/self/goharan-article/filter-shapes-article.docx --slug disc-plug-or-cartridge-filter --out content/disc-plug-or-cartridge-filter-article.json --img-dir public/articles/disc-plug-or-cartridge-filter --asset-prefix filter-shapes --list-title \"فیلتر دیسکی، پلاگ یا کاتریج؛ انتخاب شکل فیلتر\" --category-fa \"محصولات مرتبط\" --tags-fa \"فیلتر متخلخل پلیمری,انتخاب فیلتر\"",
+    "article:filter-shapes:images": "node scripts/optimize-article-images.mjs public/articles/disc-plug-or-cartridge-filter filter-shapes"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
