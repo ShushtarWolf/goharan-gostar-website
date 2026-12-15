@@ -1,10 +1,15 @@
 import ArticleBlocks from "@/components/content/ArticleBlocks";
+import ArticleTemplate from "@/components/content/ArticleTemplate";
 import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import ArticleJsonLd, {
   absoluteArticleUrl,
 } from "@/components/seo/ArticleJsonLd";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { articlesFor, getSiteArticle } from "@/content/articles";
+import {
+  getPublishedLibraryArticle,
+  publishedLibraryArticlesFor,
+} from "@/content/published-articles";
 import { ui } from "@/content/ui";
 import { asset } from "@/lib/asset";
 import { isLocale, type Locale } from "@/lib/i18n";
@@ -16,10 +21,16 @@ import type { Metadata } from "next";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return articlesFor("fa").map((article) => ({
-    locale: "fa",
-    slug: article.slug,
-  }));
+  return [
+    ...articlesFor("fa").map((article) => ({
+      locale: "fa",
+      slug: article.slug,
+    })),
+    ...publishedLibraryArticlesFor("fa").map((article) => ({
+      locale: "fa",
+      slug: article.slug,
+    })),
+  ];
 }
 
 export async function generateMetadata({
@@ -29,6 +40,34 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   if (!isLocale(raw)) return {};
+  const library = getPublishedLibraryArticle(slug, raw as Locale);
+  if (library) {
+    const ogLib = asset(library.cover);
+    return {
+      metadataBase: new URL(siteUrl()),
+      title: `${library.title} | GXPORE`,
+      description: library.excerpt,
+      // Published article: indexable even though the staging root layout is noindex.
+      robots: { index: true, follow: true },
+      openGraph: {
+        title: library.title,
+        description: library.excerpt,
+        type: "article",
+        locale: "fa_IR",
+        publishedTime: library.date,
+        images: [{ url: ogLib, width: 1200, alt: library.title }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: library.title,
+        description: library.excerpt,
+        images: [ogLib],
+      },
+      alternates: {
+        canonical: absoluteArticleUrl(siteUrl(), raw, slug),
+      },
+    };
+  }
   const article = getSiteArticle(slug, raw as Locale);
   if (!article) return {};
 
@@ -65,6 +104,10 @@ export default async function ArticleDetailPage({
   const { locale: raw, slug } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
+  const library = getPublishedLibraryArticle(slug, locale);
+  if (library) {
+    return <ArticleTemplate article={library} locale={locale} />;
+  }
   const article = getSiteArticle(slug, locale);
   if (!article) notFound();
 

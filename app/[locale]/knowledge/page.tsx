@@ -2,6 +2,10 @@ import InnerMarkdownPage from "@/components/content/InnerMarkdownPage";
 import TransitionLink from "@/components/motion/TransitionLink";
 import { typo } from "@/components/layout/typography";
 import { articlesFor as siteArticlesFor } from "@/content/articles";
+import {
+  libraryListTitle,
+  publishedLibraryArticlesFor,
+} from "@/content/published-articles";
 import { articlesFor, newsFor } from "@/content/editorial";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
@@ -34,6 +38,7 @@ export default async function KnowledgePage({
   const locale = raw as Locale;
   const articles = articlesFor(locale);
   const editorialArticles = siteArticlesFor(locale);
+  const libraryArticles = publishedLibraryArticlesFor(locale);
   const news = newsFor(locale);
 
   return (
@@ -56,10 +61,20 @@ export default async function KnowledgePage({
         <h2 className={`mb-3 ${typo.subsectionTitle}`}>
           {locale === "fa" ? "مقالات" : "Articles"}
         </h2>
-        {articles.length === 0 && editorialArticles.length === 0 ? (
+        {articles.length === 0 && editorialArticles.length === 0 && libraryArticles.length === 0 ? (
           <p>{t(ARTICLES_EMPTY, locale)}</p>
         ) : (
           <ul className="space-y-4">
+            {libraryArticles.map((article) => (
+              <li key={article.slug} className="border-t border-white/10 pt-4">
+                <TransitionLink
+                  href={href(locale, `articles/${article.slug}`)}
+                  className="text-lg text-mist transition hover:text-cyan"
+                >
+                  {libraryListTitle(article)}
+                </TransitionLink>
+              </li>
+            ))}
             {editorialArticles.map((article) => (
               <li key={article.slug} className="border-t border-white/10 pt-4">
                 <TransitionLink
@@ -82,7 +97,7 @@ export default async function KnowledgePage({
             ))}
           </ul>
         )}
-        {editorialArticles.length > 0 ? (
+        {editorialArticles.length > 0 || libraryArticles.length > 0 ? (
           <p className="mt-4">
             <TransitionLink
               href={href(locale, "articles")}
