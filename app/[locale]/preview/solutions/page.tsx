@@ -21,5 +21,5 @@ export default async function SolutionsPreview({
 }) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
-  return <HomeExperience locale={raw as Locale} solutionsMobileFull />;
+  return <HomeExperience locale={raw as Locale} />;
 }
