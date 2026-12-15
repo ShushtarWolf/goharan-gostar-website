@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { asset } from "@/lib/asset";
 
 /** Tall track ≈ 1.85× viewport; sticky stage is 100vh (no GSAP pin). */
@@ -15,6 +15,7 @@ export default function FrameStage({
   id,
   frames,
   mobileContain,
+  mobileFolder,
 }: {
   folder: string;
   eager?: boolean;
@@ -28,12 +29,19 @@ export default function FrameStage({
    * Desktop cover-crop is unchanged.
    */
   mobileContain?: boolean;
+  /**
+   * Portrait-cropped frame folder (e.g. "<folder>-m") used on phones (<768px), drawn as cover
+   * so the scene fills the screen. Desktop keeps `folder`.
+   */
+  mobileFolder?: string;
 }) {
   const poster = frameUrl(folder, 0);
+  const posterMobile = mobileFolder ? frameUrl(mobileFolder, 0) : poster;
   return (
     <section
       data-frame-section
       data-folder={folder}
+      data-folder-mobile={mobileFolder}
       data-eager={eager ? "true" : undefined}
       data-id={id}
       data-frames={frames}
@@ -47,16 +55,25 @@ export default function FrameStage({
       <div
         data-frame-stage
         className={
-          mobileContain
-            ? "sticky top-0 h-screen overflow-hidden bg-graphite bg-cover bg-center max-md:bg-contain max-md:bg-[center_28%]"
-            : "sticky top-0 h-screen overflow-hidden bg-graphite"
+          mobileFolder
+            ? "sticky top-0 h-screen overflow-hidden bg-graphite bg-cover bg-center bg-[image:var(--poster)] max-md:bg-[image:var(--poster-m)]"
+            : mobileContain
+              ? "sticky top-0 h-screen overflow-hidden bg-graphite bg-cover bg-center max-md:bg-contain max-md:bg-[center_28%]"
+              : "sticky top-0 h-screen overflow-hidden bg-graphite"
         }
-        style={{
-          backgroundImage: `url(${poster})`,
-          ...(mobileContain
-            ? {}
-            : { backgroundSize: "cover", backgroundPosition: "center" }),
-        }}
+        style={
+          mobileFolder
+            ? ({
+                "--poster": `url(${poster})`,
+                "--poster-m": `url(${posterMobile})`,
+              } as CSSProperties)
+            : {
+                backgroundImage: `url(${poster})`,
+                ...(mobileContain
+                  ? {}
+                  : { backgroundSize: "cover", backgroundPosition: "center" }),
+              }
+        }
       >
         <canvas className="absolute inset-0 h-full w-full" aria-hidden />
         <div
