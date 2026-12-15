@@ -25,6 +25,7 @@ export default function DepartmentProductView({
   backTitle,
   backPath,
   hero,
+  hidePhoto = false,
 }: {
   locale: Locale;
   product: DeptProduct;
@@ -35,6 +36,8 @@ export default function DepartmentProductView({
   backPath: string;
   /** Optional full-screen scroll hero above the content (used by the preview product pages only). */
   hero?: ReactNode;
+  /** Leave out the product photo so the video hero is the only visual (preview pages). */
+  hidePhoto?: boolean;
 }) {
   const heroMedia = media
     ? { ...media, sizes: "(max-width: 768px) 92vw, 560px" }
@@ -86,7 +89,14 @@ export default function DepartmentProductView({
           </TransitionLink>
         </nav>
 
-        <div className="mt-10 grid items-start gap-10 md:mt-14 md:grid-cols-2 md:gap-14">
+        <div
+          className={
+            hidePhoto
+              ? "mt-10 md:mt-14"
+              : "mt-10 grid items-start gap-10 md:mt-14 md:grid-cols-2 md:gap-14"
+          }
+        >
+          {hidePhoto ? null : (
           <DepartmentPhoto
             media={heroMedia}
             slug={product.slug}
@@ -96,7 +106,8 @@ export default function DepartmentProductView({
             imgClassName="max-h-[28rem] w-full p-2"
             eager
           />
-          <div>
+          )}
+          <div className={hidePhoto ? "max-w-3xl" : undefined}>
             <Copy
               as="h1"
               locale={locale}

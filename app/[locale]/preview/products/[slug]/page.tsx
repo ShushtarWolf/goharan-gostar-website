@@ -62,6 +62,7 @@ export default async function ProductPreviewPage({
       departmentPath={departmentPath}
       backTitle={backTitle}
       backPath={backPath}
+      hidePhoto
       hero={
         <CompanyPageShell>
           <FrameHero
