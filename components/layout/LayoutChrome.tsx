@@ -12,7 +12,7 @@ function pathAfterLocale(pathname: string, locale: Locale): string[] {
   return idx >= 0 ? parts.slice(idx + 1) : parts;
 }
 
-const COMPANY_PREVIEWS = ["about", "contact", "career", "responsibility"];
+const COMPANY_PREVIEWS = ["about", "contact", "career", "responsibility", "knowledge", "applications"];
 
 export function OptionalSiteFooter({ locale }: { locale: Locale }) {
   const pathname = usePathname() ?? "";
