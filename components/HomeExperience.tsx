@@ -274,11 +274,8 @@ function RelatedStrip({
 
 export default function HomeExperience({
   locale,
-  solutionsMobileFull = false,
 }: {
   locale: Locale;
-  /** Preview route only: full-screen portrait PVA chapter on phones. */
-  solutionsMobileFull?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -480,7 +477,7 @@ export default function HomeExperience({
         );
       })}
 
-      <HomeSolutionsCinematic locale={locale} mobileFull={solutionsMobileFull} />
+      <HomeSolutionsCinematic locale={locale} mobileFull />
       <HomeCollabArticlesAbadis locale={locale} />
 
       <section
