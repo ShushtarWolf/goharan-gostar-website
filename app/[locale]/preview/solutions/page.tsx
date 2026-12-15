@@ -3,7 +3,7 @@ import HomeExperience from "@/components/HomeExperience";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { notFound } from "next/navigation";
 
-/** Kept test copy of the home page (the cinematic "Our solutions" chapters are now live on /). Not linked, not indexed. */
+/** Preview copy of the home page: PVA chapter full-screen on phones (portrait frames). Not linked, not indexed. */
 export const metadata: Metadata = {
   title: "Preview: Our solutions | GXPORE",
   robots: {

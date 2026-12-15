@@ -9,6 +9,8 @@ import TransitionLink from "@/components/motion/TransitionLink";
 const MEMBRANE_FRAMES = "T3KVy";
 const PVA_FRAMES = "pva-film";
 const PVA_FRAME_COUNT = 60;
+/** Portrait-cropped PVA frames (540x960) shown full-screen on phones. */
+const PVA_FRAMES_MOBILE = "pva-film-m";
 
 const copyClass =
   "relative z-10 flex h-full flex-col items-center justify-center px-6 text-center [text-shadow:0_2px_24px_rgba(0,0,0,0.55)]";
@@ -17,7 +19,17 @@ const copyClass =
  * "Our solutions" as two cinematic chapters (replaces the HomeSolutions tab switcher).
  * Each chapter is a FrameStage, so it uses the same scroll-scrub and memory release as the other scenes.
  */
-export default function HomeSolutionsCinematic({ locale }: { locale: Locale }) {
+export default function HomeSolutionsCinematic({
+  locale,
+  mobileFull = false,
+}: {
+  locale: Locale;
+  /**
+   * Preview: on phones the PVA chapter fills the screen with the portrait pva-film-m frames
+   * (cover), with the copy overlaid on a dark gradient. Without it the live letterbox stays.
+   */
+  mobileFull?: boolean;
+}) {
   const { membranes, pva } = homeCopy.solutionsChapters;
 
   return (
@@ -58,8 +70,26 @@ export default function HomeSolutionsCinematic({ locale }: { locale: Locale }) {
         </div>
       </FrameStage>
 
-      <FrameStage folder={PVA_FRAMES} frames={PVA_FRAME_COUNT} id="solutions-pva" mobileContain>
-        <div data-copy className={`${copyClass} max-md:justify-end max-md:pb-32`}>
+      <FrameStage
+        folder={PVA_FRAMES}
+        mobileFolder={mobileFull ? PVA_FRAMES_MOBILE : undefined}
+        frames={PVA_FRAME_COUNT}
+        id="solutions-pva"
+        mobileContain={!mobileFull}
+      >
+        <div
+          data-copy
+          className={mobileFull ? copyClass : `${copyClass} max-md:justify-end max-md:pb-32`}
+        >
+          {mobileFull && (
+            <>
+              {/* Readability layer as on the company-page heroes: a soft dark ellipse behind the copy (the stage gradient stays). */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[24rem] w-[min(100%,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(6,8,12,0.74)_0%,rgba(6,8,12,0.4)_48%,transparent_74%)] md:hidden"
+              />
+            </>
+          )}
           <span
             data-goo-hold
             aria-hidden

@@ -14,6 +14,7 @@ import {
 import type { ProductMedia } from "@/content/products.types";
 import { t, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
+import type { ReactNode } from "react";
 
 export default function DepartmentProductView({
   locale,
@@ -23,6 +24,7 @@ export default function DepartmentProductView({
   departmentPath,
   backTitle,
   backPath,
+  hero,
 }: {
   locale: Locale;
   product: DeptProduct;
@@ -31,6 +33,8 @@ export default function DepartmentProductView({
   departmentPath: string;
   backTitle: string;
   backPath: string;
+  /** Optional full-screen scroll hero above the content (used by the preview product pages only). */
+  hero?: ReactNode;
 }) {
   const heroMedia = media
     ? { ...media, sizes: "(max-width: 768px) 92vw, 560px" }
@@ -47,6 +51,7 @@ export default function DepartmentProductView({
 
   return (
     <DepartmentFrame locale={locale}>
+      {hero}
       <PageContent width="6xl" variant="soft">
         <nav className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-mist/55">
           <TransitionLink
