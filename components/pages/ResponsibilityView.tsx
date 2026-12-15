@@ -1,7 +1,7 @@
 import Copy from "@/components/departments/Copy";
 import { typo } from "@/components/layout/typography";
 import TransitionLink from "@/components/motion/TransitionLink";
-import CompanyHero from "@/components/pages/CompanyHero";
+import FrameHero from "@/components/pages/FrameHero";
 import CompanyPageShell from "@/components/pages/CompanyPageShell";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
@@ -19,7 +19,13 @@ const holdingLine: Localized<string> = {
 export default function ResponsibilityView({ locale }: { locale: Locale }) {
   return (
     <CompanyPageShell>
-      <CompanyHero locale={locale} eyebrow={ui.brand} title={t(ui.nav.responsibility, locale)} />
+      <FrameHero
+        id="responsibility-hero"
+        folder="responsibility-water"
+        mobileFolder="responsibility-water-m"
+        eyebrow={ui.brand}
+        title={t(ui.nav.responsibility, locale)}
+      />
 
       <section className={`relative bg-graphite ${typo.sectionX} py-24 md:py-40`}>
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">

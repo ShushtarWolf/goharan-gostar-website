@@ -1,6 +1,6 @@
 import { typo } from "@/components/layout/typography";
 import TransitionLink from "@/components/motion/TransitionLink";
-import CompanyHero from "@/components/pages/CompanyHero";
+import FrameHero from "@/components/pages/FrameHero";
 import CompanyPageShell from "@/components/pages/CompanyPageShell";
 import ContactActions from "@/components/pages/ContactActions";
 import { ui } from "@/content/ui";
@@ -13,7 +13,13 @@ export default function ContactView({ locale }: { locale: Locale }) {
 
   return (
     <CompanyPageShell>
-      <CompanyHero locale={locale} eyebrow={ui.brand} title={t(ui.contact.title, locale)} />
+      <FrameHero
+        id="contact-hero"
+        folder="contact-phone"
+        mobileFolder="contact-phone-m"
+        eyebrow={ui.brand}
+        title={t(ui.contact.title, locale)}
+      />
 
       <section className={`relative bg-graphite ${typo.sectionX} py-24 md:py-36`}>
         <div className="mx-auto grid max-w-5xl gap-16 md:grid-cols-2 md:gap-20">

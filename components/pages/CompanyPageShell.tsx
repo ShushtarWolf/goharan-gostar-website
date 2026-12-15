@@ -30,7 +30,10 @@ export default function CompanyPageShell({ children }: { children: ReactNode }) 
       root.querySelectorAll<HTMLElement>("[data-frame-section]").forEach((track) => {
         const canvas = track.querySelector("canvas");
         const copy = track.querySelector<HTMLElement>("[data-copy]");
-        const folder = track.dataset.folder;
+        // Phones load the portrait-cropped folder when the hero has one.
+        const phone = matchMedia("(max-width: 767px)").matches;
+        const folder =
+          (phone && track.dataset.folderMobile) || track.dataset.folder;
         if (!canvas || !copy || !folder) return;
         wireFrameScrub(track, canvas, copy, folder, track.dataset.eager === "true");
       });
