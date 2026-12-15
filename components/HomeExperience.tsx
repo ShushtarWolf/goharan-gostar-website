@@ -274,8 +274,11 @@ function RelatedStrip({
 
 export default function HomeExperience({
   locale,
+  solutionsMobileFull = false,
 }: {
   locale: Locale;
+  /** Preview route only: full-screen portrait PVA chapter on phones. */
+  solutionsMobileFull?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -290,7 +293,10 @@ export default function HomeExperience({
       root.querySelectorAll<HTMLElement>("[data-frame-section]").forEach((track) => {
         const canvas = track.querySelector("canvas");
         const copy = track.querySelector<HTMLElement>("[data-copy]");
-        const folder = track.dataset.folder;
+        // Phones load the portrait-cropped folder when the scene has one (full-screen cover).
+        const phone = matchMedia("(max-width: 767px)").matches;
+        const folder =
+          (phone && track.dataset.folderMobile) || track.dataset.folder;
         if (!canvas || !copy || !folder) return;
         wireFrameScrub(
           track,
@@ -474,7 +480,7 @@ export default function HomeExperience({
         );
       })}
 
-      <HomeSolutionsCinematic locale={locale} />
+      <HomeSolutionsCinematic locale={locale} mobileFull={solutionsMobileFull} />
       <HomeCollabArticlesAbadis locale={locale} />
 
       <section
