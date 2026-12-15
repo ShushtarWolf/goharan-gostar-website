@@ -1,5 +1,5 @@
 import Copy from "@/components/departments/Copy";
-import FrameStage from "@/components/FrameStage";
+import FrameHero from "@/components/pages/FrameHero";
 import { typo } from "@/components/layout/typography";
 import TransitionLink from "@/components/motion/TransitionLink";
 import CompanyPageShell from "@/components/pages/CompanyPageShell";
@@ -10,11 +10,11 @@ import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
 
 /**
- * About-page scroll hero: the medical-grade porous disc frames (GcRW0). Not used on the live
- * home page right now, and it shows filtration through a porous part, which is what the page's
- * intro describes. Swap the folder here to try another sequence (sUOZV, ggT4W, T3KVy, pva-film).
+ * About-page scroll hero: a video made for this page (inside a film-converting machine).
+ * public/frames/about-factory (960x540) + about-factory-m (540x960 portrait crop for phones).
+ * The earlier GcRW0 disc frames are kept in the repo. Regenerate with scripts/extract-page-hero-frames.sh.
  */
-const HERO_FRAMES = "GcRW0";
+const HERO_FRAMES = "about-factory";
 
 function section(id: string) {
   const s = aboutPage.sections.find((x) => x.id === id);
@@ -30,9 +30,6 @@ function splitLead(text: string, locale: Locale): [string, string] {
   return [text.slice(0, i), text.slice(i + 1)];
 }
 
-const copyClass =
-  "relative z-10 flex h-full flex-col items-center justify-center px-6 text-center [text-shadow:0_2px_24px_rgba(0,0,0,0.55)]";
-
 export default function AboutView({ locale }: { locale: Locale }) {
   const mission = section("mission");
   const vision = section("vision");
@@ -45,20 +42,13 @@ export default function AboutView({ locale }: { locale: Locale }) {
 
   return (
     <CompanyPageShell>
-      <FrameStage folder={HERO_FRAMES} eager id="about-hero" mobileContain>
-        <div data-copy className={`${copyClass} max-md:justify-end max-md:pb-32`}>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[22rem] w-[min(100%,44rem)] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(6,8,12,0.72)_0%,rgba(6,8,12,0.38)_48%,transparent_74%)] max-md:hidden"
-          />
-          <p data-typo className={`relative mb-5 ${typo.eyebrowCyan}`}>
-            {t(ui.company, locale)} · {ui.brand}
-          </p>
-          <h1 data-typo className={`relative max-w-3xl ${typo.heroTitle}`}>
-            {t(ui.nav.about, locale)}
-          </h1>
-        </div>
-      </FrameStage>
+      <FrameHero
+        id="about-hero"
+        folder={HERO_FRAMES}
+        mobileFolder={`${HERO_FRAMES}-m`}
+        eyebrow={`${t(ui.company, locale)} · ${ui.brand}`}
+        title={t(ui.nav.about, locale)}
+      />
 
       {/* Intro on the light band, like the home page intro */}
       <section
