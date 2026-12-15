@@ -21,6 +21,7 @@ export default function ProductVideoHero({
         mobileFolder={`${folder}-m`}
         eyebrow={eyebrow}
         title={title}
+        noTextShadow={slug === "highlighter-nib"}
       />
     </CompanyPageShell>
   );

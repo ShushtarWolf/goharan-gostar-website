@@ -12,6 +12,7 @@ export default function FrameHero({
   eyebrow,
   title,
   align = "center",
+  noTextShadow = false,
 }: {
   id: string;
   folder: string;
@@ -20,6 +21,8 @@ export default function FrameHero({
   title: string;
   /** "bottom" keeps the copy off a subject (such as a face) in the middle of the frame. */
   align?: "center" | "bottom";
+  /** Opt-out (highlighter-nib only): drop the text shadow and the soft dark ellipse behind the copy. */
+  noTextShadow?: boolean;
 }) {
   const place =
     align === "bottom" ? "justify-end pb-32 md:pb-36" : "justify-center";
@@ -27,12 +30,12 @@ export default function FrameHero({
     <HeroFrameStage id={id} folder={folder} mobileFolder={mobileFolder}>
       <div
         data-copy
-        className={`relative z-10 flex h-full flex-col items-center px-6 text-center [text-shadow:0_2px_24px_rgba(0,0,0,0.6)] ${place}`}
+        className={`relative z-10 flex h-full flex-col items-center px-6 text-center ${noTextShadow ? "" : "[text-shadow:0_2px_24px_rgba(0,0,0,0.6)]"} ${place}`}
       >
-        <div
+        {noTextShadow ? null : <div
           aria-hidden
           className={`pointer-events-none absolute left-1/2 h-[22rem] w-[min(100%,44rem)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(6,8,12,0.74)_0%,rgba(6,8,12,0.4)_48%,transparent_74%)] ${align === "bottom" ? "bottom-10" : "top-1/2 -translate-y-1/2"}`}
-        />
+        />}
         <p data-typo className={`relative mb-5 ${typo.eyebrowCyan}`}>
           {eyebrow}
         </p>
