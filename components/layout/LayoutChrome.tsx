@@ -12,11 +12,20 @@ function pathAfterLocale(pathname: string, locale: Locale): string[] {
   return idx >= 0 ? parts.slice(idx + 1) : parts;
 }
 
+const COMPANY_PREVIEWS = ["about", "contact", "career", "responsibility"];
+
 export function OptionalSiteFooter({ locale }: { locale: Locale }) {
   const pathname = usePathname() ?? "";
   const rest = pathAfterLocale(pathname, locale);
   // Homepage / preview / dissolution are full-bleed cinematic surfaces.
-  if (rest.length === 0 || rest[0] === "preview" || rest[0] === "dissolution") {
+  // Exception: the review copies of the company pages are normal pages and keep the footer.
+  const isCompanyPreview =
+    rest[0] === "preview" && COMPANY_PREVIEWS.includes(rest[1] ?? "");
+  if (
+    rest.length === 0 ||
+    (rest[0] === "preview" && !isCompanyPreview) ||
+    rest[0] === "dissolution"
+  ) {
     return null;
   }
   return <SiteFooter locale={locale} />;
