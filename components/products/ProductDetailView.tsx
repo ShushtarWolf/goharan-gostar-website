@@ -12,6 +12,8 @@ import type { Product } from "@/content/products.types";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
+import ProductVideoHero from "@/components/products/ProductVideoHero";
+import { hasCatalogHero } from "@/content/product-hero-videos";
 
 export default function ProductDetailView({
   product,
@@ -20,6 +22,16 @@ export default function ProductDetailView({
   product: Product;
   locale: Locale;
 }) {
+  /** Products with a hero video get a full-screen scroll video and no product photo. */
+  const hasVideo = hasCatalogHero(product.slug);
+  const hidePhoto = hasVideo;
+  const hero = hasVideo ? (
+    <ProductVideoHero
+      slug={product.slug}
+      eyebrow={t(ui.nav.products, locale)}
+      title={t(product.name, locale)}
+    />
+  ) : null;
   const specs = product.specsTable ? t(product.specsTable, locale) : null;
   const features = t(product.features, locale);
   const intro = t(product.intro, locale);
@@ -27,17 +39,19 @@ export default function ProductDetailView({
 
   return (
     <PageShell>
-      <InnerPageHero
-        eyebrow={ui.brand}
-        title={t(product.name, locale)}
-        subtitle={intro.slice(0, 200) + (intro.length > 200 ? "…" : "")}
-      />
+      {hero ?? (
+        <InnerPageHero
+          eyebrow={ui.brand}
+          title={t(product.name, locale)}
+          subtitle={intro.slice(0, 200) + (intro.length > 200 ? "…" : "")}
+        />
+      )}
       <PageContent>
         <TransitionLink href={href(locale, "products")} className={typo.linkCta}>
           {t(ui.productDetail.back, locale)}
         </TransitionLink>
 
-        {product.media && product.media.length > 0 ? (
+        {!hidePhoto && product.media && product.media.length > 0 ? (
           <ProductGallery
             media={product.media}
             slug={product.slug}

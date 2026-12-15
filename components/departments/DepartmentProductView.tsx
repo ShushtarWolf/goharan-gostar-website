@@ -14,7 +14,8 @@ import {
 import type { ProductMedia } from "@/content/products.types";
 import { t, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
-import type { ReactNode } from "react";
+import ProductVideoHero from "@/components/products/ProductVideoHero";
+import { hasProductHero } from "@/content/product-hero-videos";
 
 export default function DepartmentProductView({
   locale,
@@ -24,8 +25,6 @@ export default function DepartmentProductView({
   departmentPath,
   backTitle,
   backPath,
-  hero,
-  hidePhoto = false,
 }: {
   locale: Locale;
   product: DeptProduct;
@@ -34,11 +33,17 @@ export default function DepartmentProductView({
   departmentPath: string;
   backTitle: string;
   backPath: string;
-  /** Optional full-screen scroll hero above the content (used by the preview product pages only). */
-  hero?: ReactNode;
-  /** Leave out the product photo so the video hero is the only visual (preview pages). */
-  hidePhoto?: boolean;
 }) {
+  /** Products with a hero video get a full-screen scroll video and no product photo. */
+  const hasVideo = hasProductHero(product.slug);
+  const hidePhoto = hasVideo;
+  const hero = hasVideo ? (
+    <ProductVideoHero
+      slug={product.slug}
+      eyebrow={backTitle}
+      title={t(product.name, locale)}
+    />
+  ) : null;
   const heroMedia = media
     ? { ...media, sizes: "(max-width: 768px) 92vw, 560px" }
     : null;
