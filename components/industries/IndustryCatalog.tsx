@@ -7,6 +7,7 @@ import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
 import { typo } from "@/components/layout/typography";
 import ProductListItem from "@/components/products/ProductListItem";
+import { catalogProductPath } from "@/lib/productLinks";
 import TransitionLink from "@/components/motion/TransitionLink";
 import type { IndustryId } from "@/content/industries";
 
@@ -52,7 +53,7 @@ export default function IndustryCatalog({
             <ProductListItem
               key={p.slug}
               slug={p.slug}
-              href={href(locale, `products/${p.slug}`)}
+              href={href(locale, catalogProductPath(p.slug))}
               title={t(p.name, locale)}
               body={t(p.intro, locale)}
               image={p.images?.[0]}
