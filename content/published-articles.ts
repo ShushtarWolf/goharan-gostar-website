@@ -1,9 +1,11 @@
 import castingArticle from "@/content/articles/what-is-pva-solution-casting.json";
+import porousFilterArticle from "@/content/articles/polymeric-porous-filter-manufacturing.json";
 import type { LibraryArticle } from "@/content/article-library";
 import type { Locale } from "@/lib/i18n";
 
 /** Approved articles built with the reusable article template (content/articles/*.json). */
 export const publishedLibraryArticles: LibraryArticle[] = [
+  porousFilterArticle as LibraryArticle,
   castingArticle as LibraryArticle,
 ];
 

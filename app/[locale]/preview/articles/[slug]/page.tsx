@@ -22,6 +22,11 @@ const PUBLISHED_PREVIEW_REDIRECTS: { locale: Locale; slug: string; to: string }[
     slug: "what-is-pva-solution-casting",
     to: "articles/what-is-pva-solution-casting",
   },
+  {
+    locale: "fa",
+    slug: "polymeric-porous-filter-manufacturing",
+    to: "articles/polymeric-porous-filter-manufacturing",
+  },
 ];
 
 function redirectFor(locale: string, slug: string) {
