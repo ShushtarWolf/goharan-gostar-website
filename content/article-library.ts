@@ -38,5 +38,7 @@ export type LibraryArticle = {
   date: string;
   excerpt: string;
   cover: string;
+  /** Footer department button; defaults to the biodegradable (PVA) department. */
+  departmentLink?: { href: string; fa: string; en: string };
   blocks: LibraryBlock[];
 };

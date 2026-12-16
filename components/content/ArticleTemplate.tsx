@@ -169,9 +169,12 @@ function Block({ block }: { block: LibraryBlock }) {
       );
     case "sources":
       return (
-        <ul className="mt-5 space-y-3 text-[0.95rem] leading-[1.8] text-mist/75 md:text-base">
+        <ul
+          dir="ltr"
+          className="mt-5 space-y-3 text-left text-[0.95rem] leading-[1.8] text-mist/75 md:text-base"
+        >
           {block.items.map((item) => (
-            <li key={item.href}>
+            <li key={item.href || item.label} className="[overflow-wrap:anywhere]">
               <a
                 href={item.href}
                 target="_blank"
@@ -296,10 +299,19 @@ export default function ArticleTemplate({
             <footer className="mt-14 border-t border-white/10 pt-10">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <TransitionLink
-                  href={href(locale, "departments/biodegradable")}
+                  href={href(
+                    locale,
+                    article.departmentLink?.href ?? "departments/biodegradable",
+                  )}
                   className="inline-flex min-h-11 items-center justify-center rounded-full border border-cyan/40 px-5 py-2.5 text-base text-cyan transition hover:border-cyan hover:bg-cyan hover:text-graphite"
                 >
-                  <Bidi text={ui.department} />
+                  <Bidi
+                    text={
+                      article.departmentLink
+                        ? article.departmentLink[locale === "fa" ? "fa" : "en"]
+                        : ui.department
+                    }
+                  />
                   <span aria-hidden className="ms-2">
                     {locale === "fa" ? "←" : "→"}
                   </span>
