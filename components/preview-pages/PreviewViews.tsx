@@ -374,9 +374,9 @@ export function MembranesPreview({ locale }: { locale: Locale }) {
           {department.groups.map((group) => (
             <TransitionLink
               key={group.id}
-              href={href(locale, `preview-pages/departments/industrial-membranes/${group.id}`)}
+              href={href(locale, `departments/industrial-membranes/${group.id}`)}
               locale={locale}
-              path={`preview-pages/departments/industrial-membranes/${group.id}`}
+              path={`departments/industrial-membranes/${group.id}`}
               className="flex min-h-36 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.03] px-5 py-8 text-center transition hover:border-cyan/45 hover:bg-cyan/10"
             >
               <h2 className="font-display text-xl font-semibold leading-snug text-mist md:text-2xl">
@@ -385,42 +385,6 @@ export function MembranesPreview({ locale }: { locale: Locale }) {
             </TransitionLink>
           ))}
         </div>
-      </Band>
-    </Shell>
-  );
-}
-
-export function MembraneGroupPreview({ locale, groupId }: { locale: Locale; groupId: string }) {
-  const found = getDepartmentGroup("industrial-membranes", groupId)!;
-  const cards = found.group.products.map((product) => ({
-    product,
-    media: departmentProductPhoto(product),
-    path: departmentProductPath(found.department.id, found.group.id, product.slug),
-  }));
-  return (
-    <Shell locale={locale}>
-      <FrameHero
-        id="membrane-group-hero"
-        folder="dept-industrial-membranes"
-        mobileFolder="dept-industrial-membranes-m"
-        eyebrow={t(found.department.title, locale)}
-        title={t(found.group.title, locale)}
-      />
-      <Band soft width="max-w-6xl">
-        <nav className="mb-10 flex flex-wrap gap-x-4 gap-y-2 text-sm text-cyan">
-          <TransitionLink href={href(locale, "departments")} locale={locale} path="departments" className={crumb}>
-            {t(departmentsPage.title, locale)}
-          </TransitionLink>
-          <TransitionLink
-            href={href(locale, "preview-pages/departments/industrial-membranes")}
-            locale={locale}
-            path="preview-pages/departments/industrial-membranes"
-            className={crumb}
-          >
-            {t(found.department.title, locale)}
-          </TransitionLink>
-        </nav>
-        <GroupProductCards locale={locale} cards={cards} />
       </Band>
     </Shell>
   );

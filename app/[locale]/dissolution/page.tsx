@@ -1,7 +1,6 @@
-import DissolutionExperience from "@/components/dissolution/DissolutionExperience";
+import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Dissolution | انحلال | GXPORE",
@@ -9,6 +8,7 @@ export const metadata: Metadata = {
     "A cinematic bilingual experience where typography dissolves — contact, hydration, perforation, dissolution, dispersion, diffusion.",
 };
 
+import { DissolutionPreview } from "@/components/preview-pages/PreviewViews";
 export default async function DissolutionPage({
   params,
 }: {
@@ -18,5 +18,5 @@ export default async function DissolutionPage({
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
 
-  return <DissolutionExperience locale={locale} />;
+  return <DissolutionPreview locale={locale} />;
 }
