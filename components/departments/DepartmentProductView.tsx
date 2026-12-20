@@ -1,3 +1,5 @@
+import CatalogProfileChart from "@/components/departments/CatalogProfileChart";
+import CatalogSpecTable from "@/components/departments/CatalogSpecTable";
 import Copy from "@/components/departments/Copy";
 import DatasheetLink from "@/components/departments/DatasheetLink";
 import DepartmentFrame from "@/components/departments/DepartmentFrame";
@@ -11,6 +13,7 @@ import {
   departmentsPage,
   type DeptProduct,
 } from "@/content/departments";
+import { getProductCatalogSpec } from "@/content/catalog-specs";
 import type { ProductMedia } from "@/content/products.types";
 import { t, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/paths";
@@ -51,6 +54,12 @@ export default function DepartmentProductView({
     [t(departmentUi.specColumn, locale)],
     ...t(product.specs, locale).map((item) => [item]),
   ];
+  /**
+   * Materials Catalog (کاتالوگ مواد) selection-profile chart and spec table,
+   * Persian data only, so fa pages of products with catalog data show them in
+   * place of the old parameter-name-only specs stub. Other pages are unchanged.
+   */
+  const catalogSpec = locale === "fa" ? getProductCatalogSpec(product.slug) : undefined;
   const sections: { label: string; text: string }[] = [
     { label: t(departmentUi.application, locale), text: t(product.application, locale) },
     { label: t(departmentUi.types, locale), text: t(product.types, locale) },
@@ -149,6 +158,29 @@ export default function DepartmentProductView({
           </section>
         ))}
 
+        {catalogSpec ? (
+          <>
+            <section className="mt-14">
+              <Copy
+                as="h2"
+                locale={locale}
+                text="نمودار نمایه انتخاب"
+                className={typo.subsectionTitle}
+              />
+              <CatalogProfileChart metrics={catalogSpec.metrics} locale={locale} />
+            </section>
+
+            <section className="mt-14">
+              <Copy
+                as="h2"
+                locale={locale}
+                text="جدول مشخصات"
+                className={typo.subsectionTitle}
+              />
+              <CatalogSpecTable rows={catalogSpec.specs} locale={locale} />
+            </section>
+          </>
+        ) : (
         <section className="mt-12">
           <Copy
             as="h2"
@@ -158,6 +190,7 @@ export default function DepartmentProductView({
           />
           <DepartmentSpecsTable rows={specs} locale={locale} />
         </section>
+        )}
 
         <div className="mt-10">
           <DatasheetLink locale={locale} url={product.datasheetUrl} />
