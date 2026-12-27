@@ -8,7 +8,12 @@ import type { Locale } from "@/lib/i18n";
 export type LibraryBlock =
   | { type: "h2"; text: string }
   | { type: "h3"; text: string }
-  | { type: "p"; text: string }
+  | {
+      type: "p";
+      text: string;
+      /** Inline hyperlinks; offsets are UTF-16 indices into text. */
+      links?: { start: number; end: number; href: string }[];
+    }
   | { type: "note"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }

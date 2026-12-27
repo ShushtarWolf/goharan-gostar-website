@@ -78,6 +78,39 @@ function ArticleImage({
   );
 }
 
+function LinkedText({
+  text,
+  links,
+}: {
+  text: string;
+  links?: { start: number; end: number; href: string }[];
+}) {
+  if (!links || links.length === 0) return <Bidi text={text} />;
+  const out: ReactNode[] = [];
+  let cursor = 0;
+  links.forEach((link, i) => {
+    if (link.start > cursor) {
+      out.push(<Bidi key={`t${i}`} text={text.slice(cursor, link.start)} />);
+    }
+    out.push(
+      <a
+        key={`l${i}`}
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-cyan underline underline-offset-4 transition hover:text-mist"
+      >
+        <Bidi text={text.slice(link.start, link.end)} />
+      </a>,
+    );
+    cursor = link.end;
+  });
+  if (cursor < text.length) {
+    out.push(<Bidi key="end" text={text.slice(cursor)} />);
+  }
+  return <>{out}</>;
+}
+
 function Block({ block }: { block: LibraryBlock }) {
   switch (block.type) {
     case "h2":
@@ -95,7 +128,7 @@ function Block({ block }: { block: LibraryBlock }) {
     case "p":
       return (
         <p className="mt-5 text-justify text-[1.0625rem] leading-[2.05] text-mist/85 md:text-lg md:leading-[2.1]">
-          <Bidi text={block.text} />
+          <LinkedText text={block.text} links={block.links} />
         </p>
       );
     case "note":
