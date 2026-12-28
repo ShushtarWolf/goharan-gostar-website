@@ -8,7 +8,7 @@ import {
 } from "@/components/pages/SocialIcons";
 import type { ReactNode } from "react";
 
-const MOBILE = ui.contact.phoneIran;
+const MOBILE = ui.footerContact.phonesIran[0];
 const waMe = (phone: string) =>
   `https://wa.me/${phone.replace(/\D/g, "").replace(/^00/, "")}`;
 

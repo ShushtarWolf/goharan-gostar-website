@@ -55,7 +55,7 @@ export const ui = {
       fa: "دفتر ترکیه: استانبول",
       en: "Turkey office: Istanbul",
     },
-    phonesIran: ["+989108108966", "+989129309178", "+982191309167"],
+    phonesIran: ["+982122218910"],
     linkedin: {
       url: "https://www.linkedin.com/company/goharan-gostar-nadin/",
       label: { fa: "لینکدین", en: "LinkedIn" },

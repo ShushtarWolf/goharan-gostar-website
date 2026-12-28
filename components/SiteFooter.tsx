@@ -4,8 +4,8 @@ import { t, type Locale } from "@/lib/i18n";
 import TransitionLink from "@/components/motion/TransitionLink";
 import type { ReactNode, SVGProps } from "react";
 
-/** Main Iran mobile, also used for WhatsApp. */
-const IRAN_MOBILE = ui.contact.phoneIran;
+/** Main Iran phone, also used for WhatsApp. */
+const IRAN_MOBILE = ui.footerContact.phonesIran[0];
 
 function waMe(phone: string) {
   return `https://wa.me/${phone.replace(/\D/g, "").replace(/^00/, "")}`;
