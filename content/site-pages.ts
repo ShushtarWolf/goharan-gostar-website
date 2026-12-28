@@ -40,6 +40,130 @@ export const faqItems: FaqItem[] = [
   },
 ];
 
+/** Rewritten FAQ for review (GC-19). Shown only on /preview/faq/; live /faq/ still uses faqItems. */
+export const faqPreviewItems: FaqItem[] = [
+  {
+    q: {
+      fa: "گوهران گستر چه نوع محصولاتی تولید می‌کند؟",
+      en: "What kind of products does Goharan Gostar produce?",
+    },
+    a: {
+      fa: "گوهران گستر نادین با برند GXPORE محصولات خود را در دو دپارتمان ارائه می‌کند: محصولات زیست‌تخریب‌پذیر بر پایه پلی‌وینیل الکل (PVA)، شامل کامپاندها و فیلم‌ها و نوارهای محلول در آب، و غشاهای صنعتی، شامل غشاها، فیلترها و قطعات متخلخل پلیمری. این دو دپارتمان در مجموع ۳۲ محصول دارند: ۷ محصول زیست‌تخریب‌پذیر و ۲۵ محصول در غشاهای صنعتی.",
+      en: "Goharan Gostar Nadin, under the GXPORE brand, offers its products in two departments: biodegradable products based on polyvinyl alcohol (PVA), including compounds and water-soluble films and tapes, and industrial membranes, including membranes, filters, and porous polymer parts. Together the two departments cover 32 products: 7 biodegradable products and 25 industrial membrane products.",
+    },
+  },
+  {
+    q: {
+      fa: "محصولات زیست‌تخریب‌پذیر GXPORE شامل چه محصولاتی است؟",
+      en: "Which products are in the GXPORE biodegradable range?",
+    },
+    a: {
+      fa: "این دپارتمان دو خانواده بر پایه پلی‌وینیل الکل دارد. خانواده نخست گرانول‌های PVA برای فیلم دمشی و برای اکستروژن است. خانواده دوم فیلم‌ها و نوارهای محلول در آب است: فیلم بسته‌بندی شوینده، فیلم بسته‌بندی کشاورزی، فیلم شرینک رب گوجه‌فرنگی، نوار بذر محلول و فیلم محلول گلدوزی. ضخامت، دما و سرعت انحلال این فیلم‌ها متناسب با نیاز هر کاربرد تنظیم می‌شود.",
+      en: "This department has two families based on polyvinyl alcohol. The first is PVA granules for blown film and for extrusion. The second is water-soluble films and tapes: detergent packaging film, agricultural packaging film, tomato-paste shrink-wrap film, soluble seed tape, and soluble embroidery film. The thickness, temperature, and dissolution speed of these films are tuned to the needs of each application.",
+    },
+  },
+  {
+    q: {
+      fa: "غشاهای صنعتی GXPORE در چه حوزه‌هایی ارائه می‌شوند؟",
+      en: "In which areas are GXPORE industrial membranes offered?",
+    },
+    a: {
+      fa: "محصولات دپارتمان غشاهای صنعتی در هشت حوزه کاربردی ارائه می‌شوند: تجهیزات پزشکی، فیلترهای آزمایشگاهی، مراقبت از هوا، صنعتی، فیلترهای آب، نفت و گاز، لوازم‌التحریر، و غذا و نوشیدنی. این مجموعه برای جداسازی ذرات، کنترل جریان، انتقال مایع یا پخش گاز به کار می‌رود و محصولاتی مانند هالوفایبر و فیلتر دیالیز، فیلتر سرسمپلر و فیلتر سرنگ، فتیله عطر و حشره‌کش، صداگیر پنوماتیک، فیلتر کربن بلاک، کارتریج و دیسک فیلتر سینترشده، نوک هایلایتر و فیلتراسیون نوشیدنی و آبمیوه را در بر می‌گیرد.",
+      en: "Products in the industrial membranes department are offered in eight application areas: medical equipment, laboratory filters, air care, industrial, water filters, oil and gas, stationery, and food and beverage. They are used for particle separation, flow control, liquid transfer, or gas dispersion, and include products such as dialysis hollow fiber and dialyzers, pipette-tip and syringe filters, fragrance and insecticide wicks, pneumatic silencers, carbon block filters, sintered filter cartridges and discs, highlighter nibs, and beverage and juice filtration.",
+    },
+  },
+  {
+    q: {
+      fa: "قطعات و فیلترهای متخلخل گوهران گستر چه کاربردی دارند؟",
+      en: "What are Goharan Gostar porous parts and filters used for?",
+    },
+    a: {
+      fa: "کاربرد این قطعات فقط فیلتراسیون نیست. قطعات متخلخل برای جداسازی ناخالصی از جریان سیال، تخلیه گاز تجمع‌یافته در مخازن و جلوگیری از ورود جرقه و ناخالصی، قطع جریان هوا هنگام تماس با مایع (مانند فیلتر کیسه ساکشن)، نگهداری و رهاسازی کنترل‌شده مایع (مانند نوک ماژیک)، جذب مایع و انتشار آن با نرخ ثابت در هوا (مانند خوشبوکننده و حشره‌کش)، و تزریق کنترل‌شده گاز به مایع به‌صورت حباب‌های ریز به کار می‌روند.",
+      en: "Filtration is only one of their uses. Porous parts separate impurities from fluid flows, vent gas that builds up in tanks while blocking sparks and contaminants, stop airflow on contact with liquid (as in suction-bag filters), hold and release liquid at a controlled rate (as in marker tips), wick liquid and release it into air at a steady rate (as in air fresheners and insecticides), and inject gas into liquids as fine bubbles in a controlled way.",
+    },
+  },
+  {
+    q: {
+      fa: "محصولات گوهران گستر در چه صنایعی کاربرد دارند؟",
+      en: "Which industries use Goharan Gostar products?",
+    },
+    a: {
+      fa: "محصولات GXPORE برای کاربردهای متنوع در تجهیزات پزشکی، نفت و گاز، غذا و نوشیدنی، تجهیزات آزمایشگاهی، سامانه‌های صنعتی، نساجی و محصولات آرایشی و بهداشتی طراحی و تولید می‌شوند. قطعات متخلخل همچنین در تصفیه آب، هوای فشرده، الکترونیک و نوشت‌افزار کاربرد دارند. فیلم‌ها و نوارهای محلول در آب PVA نیز برای بسته‌بندی شوینده، کشاورزی، نساجی و گلدوزی استفاده می‌شوند.",
+      en: "GXPORE products are designed and manufactured for diverse applications in medical equipment, oil and gas, food and beverage, laboratory equipment, industrial systems, textiles, and cosmetic and hygiene products. Porous parts are also used in water treatment, compressed air, electronics, and stationery. Water-soluble PVA films and tapes are used for detergent packaging, agriculture, textiles, and embroidery.",
+    },
+  },
+  {
+    q: {
+      fa: "اندازه حفره‌های قطعات متخلخل در چه بازه‌ای است؟",
+      en: "What pore-size range do the porous parts cover?",
+    },
+    a: {
+      fa: "در قطعات متخلخل، اندازه حفره‌ها در بازه ۱ تا ۲۰۰ میکرون مهندسی می‌شود. این بازه و توزیع یکنواخت حفره‌ها امکان عبور انتخابی و جداسازی ناخالصی‌ها را متناسب با کاربرد و اندازه ناخالصی‌ها فراهم می‌کند.",
+      en: "In porous parts, the pore size is engineered in the range of 1 to 200 microns. This range, together with a uniform pore distribution, enables selective passage and the separation of impurities according to the application and the size of the impurities.",
+    },
+  },
+  {
+    q: {
+      fa: "GXPORE از چه فناوری‌هایی برای تولید استفاده می‌کند؟",
+      en: "Which technologies does GXPORE use in production?",
+    },
+    a: {
+      fa: "دانش فنی GXPORE شامل سینترینگ برای تولید قطعات پلیمری متخلخل با ساختار و اندازه حفره متناسب با کاربرد، کستینگ برای تولید فیلم‌های محلول در آب با ضخامت کنترل‌شده، کامپاندینگ برای ترکیب پلیمرها و افزودنی‌ها، و فرمولاسیون برای تنظیم ویژگی‌هایی مانند عبورپذیری قطعات متخلخل و سرعت انحلال فیلم‌های PVA است.",
+      en: "GXPORE’s know-how includes sintering to produce porous polymer parts with a structure and pore size matched to the application, casting to produce water-soluble films with controlled thickness, compounding to combine polymers and additives, and formulation to adjust properties such as the permeability of porous parts and the dissolution speed of PVA films.",
+    },
+  },
+  {
+    q: {
+      fa: "فیلترهای متخلخل پلیمری از چه موادی ساخته می‌شوند؟",
+      en: "What materials are porous polymer filters made from?",
+    },
+    a: {
+      fa: "جنس فیلتر بر اساس شرایط واقعی کارکرد انتخاب می‌شود؛ مقاومت شیمیایی، محدوده دمای کاری، خواص مکانیکی و نیاز کاربرد از معیارهای اصلی این انتخاب هستند. پلی‌تترافلوئورواتیلن (PTFE)، پلی‌اتیلن (PE) و پلی‌پروپیلن (PP) از گزینه‌های اصلی ساخت فیلترهای متخلخل هستند و پلی‌اتیلن با وزن مولکولی فوق‌العاده بالا (UHMWPE) نیز از مواد شناخته‌شده در تولید قطعات متخلخل سینترشده است. مشخصات هر محصول در صفحه همان محصول آمده است.",
+      en: "The filter material is chosen for the real operating conditions; chemical resistance, the working temperature range, mechanical properties, and the needs of the application are the main criteria. Polytetrafluoroethylene (PTFE), polyethylene (PE), and polypropylene (PP) are among the main options for porous filters, and ultra-high-molecular-weight polyethylene (UHMWPE) is a well-known material for sintered porous parts. The specifications of each product are given on its product page.",
+    },
+  },
+  {
+    q: {
+      fa: "گوهران گستر نادین چه شرکتی است؟",
+      en: "Who is Goharan Gostar Nadin?",
+    },
+    a: {
+      fa: "شرکت دانش‌بنیان گوهران گستر نادین با برند بین‌المللی GXPORE، نخستین تولیدکننده تخصصی فیلترهای پلیمری متخلخل و فیلم‌های محلول در آب پلی‌وینیل الکل (PVA) در غرب آسیاست. با دستیابی به دانش فنی ساخت این دسته از فیلترهای پلیمری متخلخل، ایران به چهارمین کشور تولیدکننده این محصولات در جهان تبدیل شده است.",
+      en: "Goharan Gostar Nadin, a knowledge-based company with the international GXPORE brand, is the first specialized producer of porous polymer filters and water-soluble polyvinyl alcohol (PVA) films in West Asia. By achieving the technical know-how to manufacture this class of porous polymer filters, Iran has become the fourth country in the world to produce these products.",
+    },
+  },
+  {
+    q: {
+      fa: "آیا محصولات متناسب با نیاز کاربرد طراحی می‌شوند؟",
+      en: "Are products designed to suit the needs of the application?",
+    },
+    a: {
+      fa: "بله. GXPORE هر محصول را متناسب با شرایط کاربرد آن طراحی می‌کند. تیم از تحلیل نیاز مشتری و انتخاب مواد تا نمونه‌سازی، ارزیابی عملکرد در شرایط واقعی و تولید صنعتی در کنار مشتری می‌ماند. برای بررسی نیاز خود، کاربرد و شرایط کار محصول را از طریق تلفن یا ایمیل با ما در میان بگذارید.",
+      en: "Yes. GXPORE designs each product to suit the conditions of its application. The team works alongside the customer from analyzing needs and selecting materials to prototyping, evaluating performance in real conditions, and industrial production. To discuss a requirement, describe the application and operating conditions to us by phone or email.",
+    },
+  },
+  {
+    q: {
+      fa: "چگونه می‌توان کاتالوگ و مشخصات محصولات را دید؟",
+      en: "Where can I find the catalog and product specifications?",
+    },
+    a: {
+      fa: "کاتالوگ فارسی گوهران گستر در صفحه کاتالوگ‌ها برای دانلود قرار دارد. معرفی، کاربرد و اطلاعات فنی هر محصول نیز در صفحه همان محصول، در دپارتمان محصولات زیست‌تخریب‌پذیر یا دپارتمان غشاهای صنعتی، آمده است.",
+      en: "The Persian Goharan Gostar catalog is available for download on the catalogs page. The introduction, application, and technical data of each product are also given on its product page, in the biodegradable products department or the industrial membranes department.",
+    },
+  },
+  {
+    q: {
+      fa: "چگونه می‌توان با گوهران گستر تماس گرفت؟",
+      en: "How can I contact Goharan Gostar?",
+    },
+    a: {
+      fa: "از طریق صفحه تماس با ما، با شماره تلفن 02122218910 یا با ایمیل info@goharangostar.com می‌توانید با ما در ارتباط باشید. دفتر مرکزی در قیطریه، بلوار اندرزگو، پلاک ۱۰۴، واحد ۲ و کارخانه در شهرک صنعتی شمس‌آباد، بلوار خیام، کنارگذر اتوماتیک یاران، خیابان اول، پلاک ۱۵ قرار دارد. دفتر ترکیه نیز در استانبول است.",
+      en: "You can reach us through the contact page, by phone at +982122218910, or by email at info@goharangostar.com. The head office is at Gheytarieh, Andarzgoo Blvd., No. 104, Unit 2, and the factory is at Shamsabad Industrial Town, Khayyam Blvd., Yaran Automatic Bypass, 1st Street, No. 15. The Turkey office is in Istanbul.",
+    },
+  },
+];
+
 export const aboutParagraphs: Localized<string[]> = {
   fa: [
     "شرکت گوهران گستر نادین مجموعه‌ای از مهندسان متخصص در حوزه غشا و فیلتر است که با دانش روز و فناوری‌های نوین، بهترین راه‌حل‌ها و تجربه را برای مشتریان می‌سازد.",
