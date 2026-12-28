@@ -3,16 +3,21 @@ import { asset } from "@/lib/asset";
 import { inter, kalameh } from "@/lib/fonts";
 import "./globals.css";
 
+const isGhPages = process.env.GITHUB_PAGES === "true";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://goharangostar.com"),
   title: "گوهران گستر نادین | GXPORE",
   description:
     "اولین و تخصصی‌ترین تولیدکننده قطعات متخلخل پلیمری در ایران و خاورمیانه",
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: { index: false, follow: false, noimageindex: true },
-  },
+  robots: isGhPages
+    ? {
+        index: false,
+        follow: false,
+        nocache: true,
+        googleBot: { index: false, follow: false, noimageindex: true },
+      }
+    : { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

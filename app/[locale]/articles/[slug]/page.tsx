@@ -47,8 +47,11 @@ export async function generateMetadata({
       metadataBase: new URL(siteUrl()),
       title: `${library.title} | GXPORE`,
       description: library.excerpt,
-      // Published article: indexable even though the staging root layout is noindex.
-      robots: { index: true, follow: true },
+      // Published article: indexable on goharangostar.com; GitHub Pages stays noindex.
+      robots:
+        process.env.GITHUB_PAGES === "true"
+          ? { index: false, follow: false }
+          : { index: true, follow: true },
       openGraph: {
         title: library.title,
         description: library.excerpt,
