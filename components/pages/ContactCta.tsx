@@ -6,7 +6,7 @@ import { typo } from "@/components/layout/typography";
 import TransitionLink from "@/components/motion/TransitionLink";
 
 /** Closing band, same as the end of the home page: line, link, phone, email. */
-export default function ContactCta({ locale }: { locale: Locale }) {
+export default function ContactCta({ locale, hidePhone = false }: { locale: Locale; hidePhone?: boolean }) {
   return (
     <section
       data-typo-scene
@@ -29,10 +29,12 @@ export default function ContactCta({ locale }: { locale: Locale }) {
         <div
           className={`${typo.stackLg} flex flex-col items-center gap-3 text-sm text-mist/70 md:text-base`}
         >
-          <a href={`tel:${ui.contact.phoneIran}`} className="transition hover:text-cyan">
-            <span className="me-2 text-mist/40">{locale === "fa" ? "ایران" : "Iran"}</span>
-            <span dir="ltr">{ui.contact.phoneIran}</span>
-          </a>
+          {!hidePhone && (
+            <a href={`tel:${ui.contact.phoneIran}`} className="transition hover:text-cyan">
+              <span className="me-2 text-mist/40">{locale === "fa" ? "ایران" : "Iran"}</span>
+              <span dir="ltr">{ui.contact.phoneIran}</span>
+            </a>
+          )}
           <a
             href={`mailto:${ui.contact.email}`}
             className="transition hover:text-cyan"

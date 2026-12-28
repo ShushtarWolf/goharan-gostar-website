@@ -63,7 +63,6 @@ export const ui = {
     social: {
       linkedin: { fa: "لینکدین", en: "LinkedIn" },
       phone: { fa: "تماس تلفنی", en: "Call" },
-      whatsapp: { fa: "واتساپ", en: "WhatsApp" },
     },
   },
   navShort: {

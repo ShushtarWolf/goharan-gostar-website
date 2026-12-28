@@ -37,7 +37,7 @@ export default function ApplicationsPageView({ locale }: { locale: Locale }) {
         </ul>
       </section>
 
-      <ContactCta locale={locale} />
+      <ContactCta locale={locale} hidePhone />
     </CompanyPageShell>
   );
 }
