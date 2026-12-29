@@ -224,7 +224,7 @@ export default function AboutView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <ContactCta locale={locale} />
+      <ContactCta locale={locale} hidePhone />
     </CompanyPageShell>
   );
 }

@@ -523,15 +523,6 @@ export default function HomeExperience({
             className={`${typo.stackLg} flex flex-col items-center gap-3 text-sm text-mist/70 md:text-base`}
           >
             <a
-              href={`tel:${ui.contact.phoneIran}`}
-              className="transition hover:text-cyan"
-            >
-              <span className="me-2 text-mist/40">
-                {locale === "fa" ? "ایران" : "Iran"}
-              </span>
-              <span dir="ltr">{ui.contact.phoneIran}</span>
-            </a>
-            <a
               href={`mailto:${ui.contact.email}`}
               className="transition hover:text-cyan"
               dir="ltr"
