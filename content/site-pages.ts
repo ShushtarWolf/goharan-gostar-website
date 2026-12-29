@@ -14,40 +14,6 @@ export const faqItems: FaqItem[] = [
       en: "What kind of products does Goharan Gostar produce?",
     },
     a: {
-      fa: "فیلترهای متخلخل مختلف از ۱ تا ۲۰۰ میکرون در اندازه و اشکال مختلف.",
-      en: "Various porous filters in different sizes and shapes ranging from 1 to 200 microns.",
-    },
-  },
-  {
-    q: {
-      fa: "فیلترهای متخلخل گوهران گستر چه کاربردی دارند؟",
-      en: "What are Goharan Gostar porous filters used for?",
-    },
-    a: {
-      fa: "هرجا که نیاز به جداسازی مایع از مایع، مایع از جامد، مایع از گاز، یا جامد از گاز باشد می‌توان از فیلترهای متخلخل گوهران گستر استفاده کرد.",
-      en: "They can be used wherever separation of liquid from liquid, liquid from solid, liquid from gas, or solid from gas is needed.",
-    },
-  },
-  {
-    q: {
-      fa: "فیلترهای متخلخل گوهران گستر در چه صنایعی کاربرد دارد؟",
-      en: "What industries use Goharan Gostar porous filters?",
-    },
-    a: {
-      fa: "تقریباً در بیشتر صنایع از این فیلترها استفاده می‌شود؛ از جمله تجهیزات پزشکی، داروسازی، نفت و گاز، تصفیه آب، لبنیات و صنایع شیمیایی.",
-      en: "These filters are used in almost all industries, including medical equipment, pharmaceuticals, oil and gas, water purification, dairy products, and the chemical industry.",
-    },
-  },
-];
-
-/** Rewritten FAQ for review (GC-19). Shown only on /preview/faq/; live /faq/ still uses faqItems. */
-export const faqPreviewItems: FaqItem[] = [
-  {
-    q: {
-      fa: "گوهران گستر چه نوع محصولاتی تولید می‌کند؟",
-      en: "What kind of products does Goharan Gostar produce?",
-    },
-    a: {
       fa: "گوهران گستر نادین با برند GXPORE محصولات خود را در دو دپارتمان ارائه می‌کند: محصولات زیست‌تخریب‌پذیر بر پایه پلی‌وینیل الکل (PVA)، شامل کامپاندها و فیلم‌ها و نوارهای محلول در آب، و غشاهای صنعتی، شامل غشاها، فیلترها و قطعات متخلخل پلیمری. این دو دپارتمان در مجموع ۳۲ محصول دارند: ۷ محصول زیست‌تخریب‌پذیر و ۲۵ محصول در غشاهای صنعتی.",
       en: "Goharan Gostar Nadin, under the GXPORE brand, offers its products in two departments: biodegradable products based on polyvinyl alcohol (PVA), including compounds and water-soluble films and tapes, and industrial membranes, including membranes, filters, and porous polymer parts. Together the two departments cover 32 products: 7 biodegradable products and 25 industrial membrane products.",
     },

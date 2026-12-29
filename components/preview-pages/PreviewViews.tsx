@@ -23,7 +23,6 @@ import {
   catalogIntro,
   catalogs,
   faqItems,
-  type FaqItem,
   porousPlasticSections,
 } from "@/content/site-pages";
 import { ui } from "@/content/ui";
@@ -151,13 +150,7 @@ export function NewsPreview({ locale }: { locale: Locale }) {
   );
 }
 
-export function FaqPreview({
-  locale,
-  items = faqItems,
-}: {
-  locale: Locale;
-  items?: FaqItem[];
-}) {
+export function FaqPreview({ locale }: { locale: Locale }) {
   return (
     <Shell locale={locale}>
       <FrameHero
@@ -167,7 +160,7 @@ export function FaqPreview({
         eyebrow={ui.brand}
         title={t(ui.nav.faq, locale)}
       />
-      {items.map((item, i) => (
+      {faqItems.map((item, i) => (
         <Band key={t(item.q, locale)} soft={i % 2 === 1}>
           <h2 data-typo className={`${typo.sectionTitle} !text-2xl md:!text-4xl`}>
             {t(item.q, locale)}
