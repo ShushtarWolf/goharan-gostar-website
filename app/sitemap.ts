@@ -2,13 +2,11 @@ import { articlesFor } from "@/content/articles";
 import {
   biodegradableSlugs,
   departmentProductPath,
-  getDepartmentProduct,
   membraneGroups,
   membraneProductParams,
 } from "@/content/departments";
 import { articlesFor as knowledgeFor, newsFor } from "@/content/editorial";
 import { industryIds } from "@/content/industries";
-import { products } from "@/content/products";
 import { publishedLibraryArticlesFor } from "@/content/published-articles";
 import { locales } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site-url";
@@ -77,11 +75,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       urls.add(pageUrl(base, locale, `industries/${id}`));
     }
 
-    // Catalog pages that are not redirected to a department product page.
-    for (const product of products) {
-      if (getDepartmentProduct(product.slug)) continue;
-      urls.add(pageUrl(base, locale, `products/${product.slug}`));
-    }
   }
 
   for (const article of articlesFor("fa")) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { industries } from "@/content/industries";
-import { productsByIndustry } from "@/content/products";
+import { mainProductsByIndustry } from "@/lib/mainProducts";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
@@ -12,7 +12,7 @@ export default function IndustriesIndex({ locale }: { locale: Locale }) {
   return (
     <div className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {industries.map((ind) => {
-        const count = productsByIndustry(ind.id).length;
+        const count = mainProductsByIndustry(ind.id).length;
         return (
           <TransitionLink
             key={ind.id}

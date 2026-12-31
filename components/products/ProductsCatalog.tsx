@@ -1,13 +1,12 @@
 "use client";
 
 import { categories } from "@/content/categories";
-import { products } from "@/content/products";
+import { mainProducts } from "@/lib/mainProducts";
 import { ui } from "@/content/ui";
 import { href } from "@/lib/paths";
 import { t, type Locale } from "@/lib/i18n";
 import { typo } from "@/components/layout/typography";
 import ProductListItem from "@/components/products/ProductListItem";
-import { catalogProductPath } from "@/lib/productLinks";
 import TransitionLink from "@/components/motion/TransitionLink";
 
 export default function ProductsCatalog({ locale }: { locale: Locale }) {
@@ -38,7 +37,7 @@ export default function ProductsCatalog({ locale }: { locale: Locale }) {
 
       <div className="mt-16 space-y-20 md:mt-20 md:space-y-28">
         {categories.map((c) => {
-          const list = products.filter((p) => p.category === c.id);
+          const list = mainProducts.filter((p) => p.category === c.id);
           return (
             <section key={c.id} id={c.id} className="text-center">
               <p className={typo.categoryLabel}>{t(c.name, locale)}</p>
@@ -52,11 +51,10 @@ export default function ProductsCatalog({ locale }: { locale: Locale }) {
                     <ProductListItem
                       key={p.slug}
                       slug={p.slug}
-                      href={href(locale, catalogProductPath(p.slug))}
+                      href={href(locale, p.path)}
                       title={t(p.name, locale)}
                       body={t(p.intro, locale)}
-                      image={p.images?.[0]}
-                      media={p.media?.[0]}
+                      image={p.image}
                     />
                   ))}
                 </div>
