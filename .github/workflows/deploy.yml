@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      allow_rollback:
+        description: Allow deploying a commit that is not a descendant of live (rollback)
+        type: boolean
+        default: false
+      rollback_reason:
+        description: Required explanation when allow_rollback is true
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -14,29 +23,109 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  PAGES_BASE_URL: https://shushtarwolf.github.io/goharan-gostar-website
+  LIVE_VERSION_URL: https://shushtarwolf.github.io/goharan-gostar-website/version.json
+
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Require deployment from main only
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Refused: deployments must run from refs/heads/main (got ${{ github.ref }})"
+            exit 1
+          fi
+
+      - name: Validate rollback workflow inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.allow_rollback == true
+        run: |
+          if [ -z "${{ inputs.rollback_reason }}" ]; then
+            echo "::error::rollback_reason is required when allow_rollback is true"
+            exit 1
+          fi
+          echo "::warning::INTENTIONAL ROLLBACK authorized by workflow_dispatch"
+          echo "::warning::Reason: ${{ inputs.rollback_reason }}"
+
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ancestry guard (no accidental rollback)
+        run: |
+          set -euo pipefail
+          NEW_SHA="${{ github.sha }}"
+          if curl -fsSL "$LIVE_VERSION_URL" -o live-version.json; then
+            LIVE_SHA="$(jq -r '.sha' live-version.json)"
+            echo "Live version.json sha=${LIVE_SHA}"
+            echo "Deploy candidate sha=${NEW_SHA}"
+            if git merge-base --is-ancestor "$LIVE_SHA" "$NEW_SHA"; then
+              echo "Ancestry OK: live is ancestor of deploy commit"
+            elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.allow_rollback }}" = "true" ]; then
+              echo "::warning::Skipping ancestry check — allow_rollback=true"
+              echo "::warning::Rollback reason: ${{ inputs.rollback_reason }}"
+            else
+              echo "::error::Deploy would roll back live (${LIVE_SHA}) — not a forward deploy from ${NEW_SHA}"
+              echo "To roll back intentionally, re-run workflow_dispatch with allow_rollback=true and rollback_reason"
+              exit 1
+            fi
+          else
+            echo "::notice::No live version.json yet — first versioned deploy, ancestry check skipped"
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
+
       - run: npm ci
-      - run: npm run build
+
+      - name: Build static site
+        run: npm run build
         env:
           GITHUB_PAGES: "true"
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Require deployment from main only
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Refused: deployments must run from refs/heads/main (got ${{ github.ref }})"
+            exit 1
+          fi
+
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require deployment from main only
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Refused: deployments must run from refs/heads/main (got ${{ github.ref }})"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Post-deploy smoke test
+        run: bash scripts/pages-smoke-test.sh "${{ github.sha }}"
